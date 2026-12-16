@@ -53,9 +53,9 @@ export const dashboardNav: Record<Role, DashboardNavGroup[]> = {
     {
       label: "Shopping",
       items: [
-        { title: "Overview", href: "/buyer-dashboard", icon: LayoutDashboard },
-        { title: "Orders", href: "/buyer-dashboard/orders", icon: Package, soon: true },
-        { title: "Wishlist", href: "/buyer-dashboard/wishlist", icon: Heart, soon: true },
+        { title: "Overview", href: "/dashboard/buyer", icon: LayoutDashboard },
+        { title: "Orders", href: "/dashboard/buyer/orders", icon: Package, soon: true },
+        { title: "Wishlist", href: "/dashboard/buyer/wishlist", icon: Heart, soon: true },
       ],
     },
     {
@@ -63,7 +63,7 @@ export const dashboardNav: Record<Role, DashboardNavGroup[]> = {
       items: [
         {
           title: "Become a seller",
-          href: "/buyer-dashboard/become-seller",
+          href: "/dashboard/buyer/become-seller",
           icon: Store,
           soon: true,
         },
@@ -74,15 +74,15 @@ export const dashboardNav: Record<Role, DashboardNavGroup[]> = {
     {
       label: "Store",
       items: [
-        { title: "Overview", href: "/seller-dashboard", icon: LayoutDashboard },
-        { title: "Products", href: "/seller-dashboard/products", icon: Boxes, soon: true },
-        { title: "Orders", href: "/seller-dashboard/orders", icon: Package, soon: true },
+        { title: "Overview", href: "/dashboard/seller", icon: LayoutDashboard },
+        { title: "Products", href: "/dashboard/seller/products", icon: Boxes, soon: true },
+        { title: "Orders", href: "/dashboard/seller/orders", icon: Package, soon: true },
       ],
     },
     {
       label: "Finance",
       items: [
-        { title: "Payouts", href: "/seller-dashboard/payouts", icon: Wallet, soon: true },
+        { title: "Payouts", href: "/dashboard/seller/payouts", icon: Wallet, soon: true },
       ],
     },
   ],
@@ -90,14 +90,14 @@ export const dashboardNav: Record<Role, DashboardNavGroup[]> = {
     {
       label: "Management",
       items: [
-        { title: "Overview", href: "/admin-dashboard", icon: LayoutDashboard },
+        { title: "Overview", href: "/dashboard/admin", icon: LayoutDashboard },
         {
           title: "Seller applications",
-          href: "/admin-dashboard/seller-applications",
+          href: "/dashboard/admin/seller-applications",
           icon: ClipboardCheck,
           soon: true,
         },
-        { title: "Users", href: "/admin-dashboard/users", icon: Users, soon: true },
+        { title: "Users", href: "/dashboard/admin/users", icon: Users, soon: true },
       ],
     },
   ],

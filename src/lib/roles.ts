@@ -13,15 +13,15 @@ export function isPublicRole(value: unknown): value is PublicRole {
 
 /**
  * Where each role lands after signing in.
- * The dashboard pages themselves are added in a later task.
+ * Dashboard pages are under /dashboard/<role>.
  */
 export function dashboardPathForRole(role?: string | null) {
   switch (role) {
     case "seller":
-      return "/seller-dashboard"
+      return "/dashboard/seller"
     case "admin":
-      return "/admin-dashboard"
+      return "/dashboard/admin"
     default:
-      return "/buyer-dashboard"
+      return "/dashboard/buyer"
   }
 }
