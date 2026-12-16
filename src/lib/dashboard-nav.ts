@@ -80,7 +80,7 @@ export const dashboardNav: Record<Role, DashboardNavGroup[]> = {
       items: [
         { title: "Overview", href: "/dashboard/seller", icon: LayoutDashboard },
         { title: "My Products", href: "/dashboard/seller/products", icon: Boxes, soon: true },
-        { title: "Add Product", href: "/dashboard/seller/products/new", icon: Plus, soon: true },
+        { title: "Add Product", href: "/dashboard/seller/products/new", icon: Plus },
       ],
     },
     {

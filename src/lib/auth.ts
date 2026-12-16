@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { jwt } from "better-auth/plugins";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 
 import { db, mongoClient } from "@/lib/db";
@@ -7,6 +8,16 @@ export const auth = betterAuth({
   database: mongodbAdapter(db, {
     client: mongoClient,
   }),
+
+  plugins: [
+    jwt({
+      jwt: {
+        // The role goes into the signed token so the Express API
+        // can authorize sellers without trusting the request body.
+        definePayload: ({ user }) => ({ role: user.role }),
+      },
+    }),
+  ],
 
   emailAndPassword: {
     enabled: true,
