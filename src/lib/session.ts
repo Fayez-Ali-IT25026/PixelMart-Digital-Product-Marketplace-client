@@ -1,5 +1,10 @@
+import { cache } from "react"
+
+import { headers } from "next/headers"
+import { redirect } from "next/navigation"
+
 import { auth } from "@/lib/auth"
-import type { Role } from "@/lib/roles"
+import { dashboardPathForRole, type Role } from "@/lib/roles"
 
 /**
  * Reads the Better Auth session for a request (server-side).
@@ -14,4 +19,26 @@ export async function hasRole(requestHeaders: Headers, ...roles: Role[]) {
   const session = await getSession(requestHeaders)
   if (!session) return false
   return roles.includes(session.user.role as Role)
+}
+
+/**
+ * Session for the current request, de-duplicated across layouts and pages
+ * so one dashboard visit only hits the database once.
+ */
+export const getCurrentSession = cache(async () => {
+  return getSession(await headers())
+})
+
+/**
+ * Guard for dashboard sections: guests are sent to sign-in and
+ * users who open the wrong dashboard are sent back to their own.
+ */
+export async function requireDashboardRole(role: Role) {
+  const session = await getCurrentSession()
+  if (!session) redirect("/signin")
+
+  const actualRole = (session.user.role ?? "buyer") as Role
+  if (actualRole !== role) redirect(dashboardPathForRole(actualRole))
+
+  return session
 }

@@ -3,12 +3,16 @@ import type { ReactNode } from "react"
 import { RotateCcw, ShieldCheck, Sparkles, Truck } from "lucide-react"
 
 import { ProductArt } from "@/components/product-art"
+import { SiteFooter } from "@/components/site-footer"
+import { SiteHeader } from "@/components/site-header"
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/products"
 import { formatPrice } from "@/lib/utils"
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <main className="flex-1">
+    <>
+      <SiteHeader />
+      <main id="main" className="flex-1">
       <div className="shell py-10 md:py-16">
         <div className="mx-auto grid max-w-5xl overflow-hidden rounded-[2rem] border border-border bg-card shadow-[0_30px_80px_-45px_rgba(80,50,20,0.35)] lg:grid-cols-[1fr_0.85fr]">
           <div className="px-5 py-8 sm:px-10 sm:py-12 lg:px-12">{children}</div>
@@ -59,6 +63,8 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           </aside>
         </div>
       </div>
-    </main>
+      </main>
+      <SiteFooter />
+    </>
   )
 }

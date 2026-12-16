@@ -1,9 +1,8 @@
 import type { Metadata } from "next"
+import type { ReactNode } from "react"
 import { Geist, Geist_Mono } from "next/font/google"
 import "./globals.css"
 
-import { SiteFooter } from "@/components/site-footer"
-import { SiteHeader } from "@/components/site-header"
 import { StoreProvider } from "@/components/store-provider"
 import { Toaster } from "@/components/ui/toast"
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/products"
@@ -24,7 +23,7 @@ export const metadata: Metadata = {
   description: `PIXELMART curates premium tech and lifestyle essentials: audio, wearables, cameras, desk gear and more. Free shipping over ${formatPrice(FREE_SHIPPING_THRESHOLD)}, 30-day returns.`,
 }
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
@@ -39,9 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             >
               Skip to content
             </a>
-            <SiteHeader />
             {children}
-            <SiteFooter />
           </StoreProvider>
         </Toaster>
       </body>
