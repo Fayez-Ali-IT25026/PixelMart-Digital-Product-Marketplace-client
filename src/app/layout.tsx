@@ -5,6 +5,8 @@ import "./globals.css"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import { StoreProvider } from "@/components/store-provider"
+import { FREE_SHIPPING_THRESHOLD } from "@/lib/products"
+import { formatPrice } from "@/lib/utils"
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -18,8 +20,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "PIXELMART — Premium tech & lifestyle, curated to the last pixel",
-  description:
-    "PIXELMART curates premium tech and lifestyle essentials: audio, wearables, cameras, desk gear and more. Free shipping over $75, 30-day returns.",
+  description: `PIXELMART curates premium tech and lifestyle essentials: audio, wearables, cameras, desk gear and more. Free shipping over ${formatPrice(FREE_SHIPPING_THRESHOLD)}, 30-day returns.`,
 }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

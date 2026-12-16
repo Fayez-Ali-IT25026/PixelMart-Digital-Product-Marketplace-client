@@ -2,6 +2,7 @@ import { ProductArt } from "@/components/product-art"
 import { AddToCartButton, WishlistButton } from "@/components/product-actions"
 import { StarRating } from "@/components/star-rating"
 import type { Product } from "@/lib/products"
+import { formatPrice } from "@/lib/utils"
 
 export function ProductCard({ product }: { product: Product }) {
   const discount = product.compareAt
@@ -45,11 +46,11 @@ export function ProductCard({ product }: { product: Product }) {
         </div>
         <div className="mt-0.5 flex items-baseline gap-2">
           <span className="text-base font-semibold text-ink">
-            ${product.price.toLocaleString("en-US")}
+            {formatPrice(product.price)}
           </span>
           {product.compareAt ? (
             <span className="text-sm text-muted-foreground line-through">
-              ${product.compareAt.toLocaleString("en-US")}
+              {formatPrice(product.compareAt)}
             </span>
           ) : null}
           {discount ? (

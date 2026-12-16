@@ -4,7 +4,8 @@ import { ArrowRight, ArrowUpRight, Headphones, Truck } from "lucide-react"
 
 import { StarRating } from "@/components/star-rating"
 import { buttonVariants } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
+import { FREE_SHIPPING_THRESHOLD } from "@/lib/products"
+import { cn, formatPrice } from "@/lib/utils"
 
 function HeadphonesIllustration({ className }: { className?: string }) {
   return (
@@ -146,7 +147,9 @@ export function Hero() {
             <div className="hidden h-9 w-px bg-border sm:block" />
             <div>
               <p className="text-sm font-semibold text-ink">2–4 day delivery</p>
-              <p className="mt-1.5 text-xs text-muted-foreground">free over $75</p>
+              <p className="mt-1.5 text-xs text-muted-foreground">
+                free over {formatPrice(FREE_SHIPPING_THRESHOLD)}
+              </p>
             </div>
           </div>
         </div>
@@ -172,7 +175,9 @@ export function Hero() {
                 <p className="text-[11px] leading-tight font-semibold text-ink">
                   Free 2-day shipping
                 </p>
-                <p className="mt-0.5 text-[10px] text-muted-foreground">on orders over $75</p>
+                <p className="mt-0.5 text-[10px] text-muted-foreground">
+                  on orders over {formatPrice(FREE_SHIPPING_THRESHOLD)}
+                </p>
               </div>
             </div>
 
@@ -191,8 +196,10 @@ export function Hero() {
                 <p className="mt-0.5 text-[11px] text-muted-foreground">Wireless headphones</p>
               </div>
               <div className="text-right">
-                <p className="text-sm font-semibold text-ink">$249</p>
-                <p className="text-[10px] text-muted-foreground line-through">$299</p>
+                <p className="text-sm font-semibold text-ink">{formatPrice(29900)}</p>
+                <p className="text-[10px] text-muted-foreground line-through">
+                  {formatPrice(34900)}
+                </p>
               </div>
             </div>
           </div>

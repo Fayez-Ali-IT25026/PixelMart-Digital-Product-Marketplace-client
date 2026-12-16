@@ -17,7 +17,8 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
-import { cn } from "@/lib/utils"
+import { FREE_SHIPPING_THRESHOLD } from "@/lib/products"
+import { cn, formatPrice } from "@/lib/utils"
 
 const navLinks = [
   { label: "Home", href: "/" },
@@ -57,7 +58,9 @@ export function SiteHeader() {
       {/* Announcement bar */}
       <div className="bg-ink text-paper">
         <div className="shell flex h-9 items-center justify-center gap-3 overflow-hidden text-[10px] font-medium tracking-[0.14em] uppercase">
-          <span className="whitespace-nowrap">Free express shipping over $75</span>
+          <span className="whitespace-nowrap">
+            Free express shipping over {formatPrice(FREE_SHIPPING_THRESHOLD)}
+          </span>
           <span className="text-paper/30" aria-hidden>
             /
           </span>

@@ -1,6 +1,8 @@
 import { Headset, RotateCcw, ShieldCheck, Truck, type LucideIcon } from "lucide-react"
 
 import { SectionHeading } from "@/components/section-heading"
+import { FREE_SHIPPING_THRESHOLD } from "@/lib/products"
+import { formatPrice } from "@/lib/utils"
 
 const benefits: {
   title: string
@@ -9,7 +11,7 @@ const benefits: {
 }[] = [
   {
     title: "Free Shipping",
-    description: "Free express delivery on every order over $75, at your door in 2–4 days.",
+    description: `Free express delivery on every order over ${formatPrice(FREE_SHIPPING_THRESHOLD)}, at your door in 2–4 days.`,
     icon: Truck,
   },
   {
