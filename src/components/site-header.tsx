@@ -3,10 +3,11 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
-import { Heart, Menu, Search, ShoppingBag, UserRound } from "lucide-react"
+import { Heart, Menu, Search, ShoppingBag } from "lucide-react"
 
 import { SiteLogo } from "@/components/site-logo"
 import { useStore } from "@/components/store-provider"
+import { AccountMenu, MobileAccountCard } from "@/components/user-menu"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -133,14 +134,7 @@ export function SiteHeader() {
               </span>
             </Button>
 
-            <Button
-              variant="ghost"
-              size="icon"
-              className="hidden size-9 rounded-full text-ink sm:inline-flex"
-              aria-label="Account"
-            >
-              <UserRound className="size-[18px]" />
-            </Button>
+            <AccountMenu />
 
             {/* Mobile navigation */}
             <Sheet>
@@ -180,18 +174,7 @@ export function SiteHeader() {
                       </Link>
                     ))}
                   </nav>
-                  <div className="flex flex-col gap-2 rounded-2xl bg-muted p-4">
-                    <p className="text-sm font-medium">Members get more.</p>
-                    <p className="text-xs leading-relaxed text-muted-foreground">
-                      Sign in for free shipping, early drops and saved wishlists.
-                    </p>
-                    <div className="mt-2 flex gap-2">
-                      <Button className="h-9 flex-1 rounded-full">Sign in</Button>
-                      <Button variant="outline" className="h-9 flex-1 rounded-full">
-                        Join free
-                      </Button>
-                    </div>
-                  </div>
+                  <MobileAccountCard />
                 </div>
               </SheetContent>
             </Sheet>

@@ -1,5 +1,10 @@
 import { createAuthClient } from "better-auth/react"
+import { inferAdditionalFields } from "better-auth/client/plugins"
+
+import type { auth } from "@/lib/auth"
+
+// No baseURL needed: the client runs on the same origin as the auth handler.
+// `inferAdditionalFields` teaches the client about our custom `role` field.
 export const authClient = createAuthClient({
-    /** The base URL of the server (optional if you're using the same domain) */
-    baseURL: process.env.BETTER_AUTH_URL as string,
+  plugins: [inferAdditionalFields<typeof auth>()],
 })

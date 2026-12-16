@@ -5,6 +5,7 @@ import "./globals.css"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import { StoreProvider } from "@/components/store-provider"
+import { Toaster } from "@/components/ui/toast"
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/products"
 import { formatPrice } from "@/lib/utils"
 
@@ -30,17 +31,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <StoreProvider>
-          <a
-            href="#main"
-            className="sr-only z-[60] rounded-full bg-ink px-4 py-2 text-sm text-paper focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
-          >
-            Skip to content
-          </a>
-          <SiteHeader />
-          {children}
-          <SiteFooter />
-        </StoreProvider>
+        <Toaster>
+          <StoreProvider>
+            <a
+              href="#main"
+              className="sr-only z-[60] rounded-full bg-ink px-4 py-2 text-sm text-paper focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+            >
+              Skip to content
+            </a>
+            <SiteHeader />
+            {children}
+            <SiteFooter />
+          </StoreProvider>
+        </Toaster>
       </body>
     </html>
   )
