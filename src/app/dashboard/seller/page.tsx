@@ -5,8 +5,8 @@ import { DashboardPlaceholder } from "@/components/dashboard/dashboard-placehold
 export default function SellerDashboardPage() {
   return (
     <DashboardPlaceholder
-      title="Seller overview"
-      description="Your store, products and payouts will live here. This page is built in the next step."
+      title="Overview"
+      description="Your seller overview is coming next - products, sales and earnings will appear here."
       icon={LayoutDashboard}
     />
   )

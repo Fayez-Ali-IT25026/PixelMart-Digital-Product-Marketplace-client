@@ -1,12 +1,16 @@
 import {
   Boxes,
+  CircleUserRound,
   ClipboardCheck,
   Heart,
   LayoutDashboard,
   Package,
+  Plus,
   ShieldCheck,
   ShoppingBag,
+  Star,
   Store,
+  TrendingUp,
   Users,
   Wallet,
   type LucideIcon,
@@ -38,7 +42,7 @@ export const dashboardMeta: Record<
   },
   seller: {
     label: "Seller",
-    tagline: "Your store, products and payouts",
+    tagline: "Your store, products and earnings",
     icon: Store,
   },
   admin: {
@@ -75,14 +79,27 @@ export const dashboardNav: Record<Role, DashboardNavGroup[]> = {
       label: "Store",
       items: [
         { title: "Overview", href: "/dashboard/seller", icon: LayoutDashboard },
-        { title: "Products", href: "/dashboard/seller/products", icon: Boxes, soon: true },
-        { title: "Orders", href: "/dashboard/seller/orders", icon: Package, soon: true },
+        { title: "My Products", href: "/dashboard/seller/products", icon: Boxes, soon: true },
+        { title: "Add Product", href: "/dashboard/seller/products/new", icon: Plus, soon: true },
       ],
     },
     {
-      label: "Finance",
+      label: "Performance",
       items: [
-        { title: "Payouts", href: "/dashboard/seller/payouts", icon: Wallet, soon: true },
+        { title: "Sales", href: "/dashboard/seller/sales", icon: TrendingUp, soon: true },
+        { title: "Earnings", href: "/dashboard/seller/earnings", icon: Wallet, soon: true },
+        { title: "Reviews", href: "/dashboard/seller/reviews", icon: Star, soon: true },
+      ],
+    },
+    {
+      label: "Account",
+      items: [
+        {
+          title: "Seller Profile",
+          href: "/dashboard/seller/profile",
+          icon: CircleUserRound,
+          soon: true,
+        },
       ],
     },
   ],
@@ -111,4 +128,25 @@ export function navForRole(role?: string | null) {
 export function metaForRole(role?: string | null) {
   if (role === "seller" || role === "admin") return dashboardMeta[role]
   return dashboardMeta.buyer
+}
+
+/** The most specific nav href matching the current path. */
+export function activeHrefFor(pathname: string, hrefs: string[]) {
+  let best: string | null = null
+  for (const href of hrefs) {
+    if (pathname === href || pathname.startsWith(`${href}/`)) {
+      if (!best || href.length > best.length) best = href
+    }
+  }
+  return best
+}
+
+/** The nav entry for the current page, used for the header title. */
+export function navItemForPath(role: Role, pathname: string) {
+  const items = navForRole(role).flatMap((group) => group.items)
+  const href = activeHrefFor(
+    pathname,
+    items.map((item) => item.href)
+  )
+  return items.find((item) => item.href === href) ?? null
 }

@@ -19,20 +19,9 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { metaForRole, navForRole } from "@/lib/dashboard-nav"
+import { metaForRole, navForRole, activeHrefFor } from "@/lib/dashboard-nav"
 import type { Role } from "@/lib/roles"
 import { cn } from "@/lib/utils"
-
-/** The most specific nav href matching the current path. */
-function bestMatch(pathname: string, hrefs: string[]) {
-  let best: string | null = null
-  for (const href of hrefs) {
-    if (pathname === href || pathname.startsWith(`${href}/`)) {
-      if (!best || href.length > best.length) best = href
-    }
-  }
-  return best
-}
 
 export function DashboardSidebar({ role }: { role: Role }) {
   const pathname = usePathname()
@@ -40,7 +29,7 @@ export function DashboardSidebar({ role }: { role: Role }) {
   const meta = metaForRole(role)
   const groups = navForRole(role)
   const RoleIcon = meta.icon
-  const activeHref = bestMatch(
+  const activeHref = activeHrefFor(
     pathname,
     groups.flatMap((group) => group.items.map((item) => item.href))
   )
