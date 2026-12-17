@@ -58,6 +58,7 @@ function formValuesFromProduct(product: ApiProduct): FormValues {
     stock: String(product.stock),
     brand: product.brand ?? "",
     sku: product.sku ?? "",
+    fileType: product.fileType ?? "",
   }
 }
 

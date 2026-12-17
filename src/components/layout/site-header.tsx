@@ -23,7 +23,7 @@ import { cn, formatPrice } from "@/lib/utils"
 
 const navLinks = [
   { label: "Home", href: "/" },
-  { label: "Products", href: "/#products" },
+  { label: "Products", href: "/products" },
   { label: "Categories", href: "/#categories" },
   { label: "About", href: "/#about" },
 ]
@@ -82,7 +82,7 @@ export function SiteHeader() {
             </Link>
             <nav className="hidden items-center gap-7 lg:flex" aria-label="Main">
               {navLinks.map((link) => {
-                const active = link.href === "/" && pathname === "/"
+                const active = link.href === "/" ? pathname === "/" : pathname === link.href
                 return (
                   <Link
                     key={link.label}

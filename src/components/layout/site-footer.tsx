@@ -13,9 +13,9 @@ const columns: FooterColumn[] = [
   {
     title: "Shop",
     links: [
-      { label: "All products", href: "/#products" },
+      { label: "All products", href: "/products" },
       { label: "Categories", href: "/#categories" },
-      { label: "New arrivals", href: "/#products" },
+      { label: "New arrivals", href: "/products" },
       { label: "Sale", href: "/#sale" },
       { label: "Gift cards", href: "#" },
     ],

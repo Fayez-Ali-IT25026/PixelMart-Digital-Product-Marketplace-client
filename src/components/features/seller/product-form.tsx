@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Textarea } from "@/components/ui/textarea"
 import { categories } from "@/lib/data/categories"
+import { PRODUCT_FILE_TYPES, type ProductFileType } from "@/lib/constants/product"
 import { cn } from "@/lib/utils"
 
 export type FormValues = {
@@ -23,6 +24,7 @@ export type FormValues = {
   stock: string
   brand: string
   sku: string
+  fileType: string
 }
 
 export type ProductFormPayload = {
@@ -35,6 +37,7 @@ export type ProductFormPayload = {
   images: string[]
   brand: string
   sku: string
+  fileType?: ProductFileType
 }
 
 type FieldErrors = Partial<Record<keyof FormValues | "images", string>>
@@ -48,6 +51,7 @@ export const defaultFormValues: FormValues = {
   stock: "1",
   brand: "",
   sku: "",
+  fileType: "",
 }
 
 type ProductFormProps = {
@@ -146,6 +150,9 @@ export function ProductForm({
         images,
         brand: values.brand.trim(),
         sku: values.sku.trim(),
+        fileType: values.fileType
+          ? (values.fileType as ProductFileType)
+          : undefined,
       }
 
       const ok = await onSubmit(payload)
@@ -228,15 +235,34 @@ export function ProductForm({
             </div>
           </div>
 
-          <div>
-            <Label htmlFor="sku">SKU (optional)</Label>
-            <Input
-              id="sku"
-              value={values.sku}
-              onChange={(event) => update("sku", event.target.value)}
-              placeholder="PM-AUR-001"
-              className="mt-1.5 h-10 rounded-xl sm:max-w-xs"
-            />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <Label htmlFor="sku">SKU (optional)</Label>
+              <Input
+                id="sku"
+                value={values.sku}
+                onChange={(event) => update("sku", event.target.value)}
+                placeholder="PM-AUR-001"
+                className="mt-1.5 h-10 rounded-xl"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="fileType">File type (optional)</Label>
+              <NativeSelect
+                id="fileType"
+                value={values.fileType}
+                onChange={(event) => update("fileType", event.target.value)}
+                className="mt-1.5 w-full [&>select]:h-10 [&>select]:rounded-xl"
+              >
+                <NativeSelectOption value="">Not specified</NativeSelectOption>
+                {PRODUCT_FILE_TYPES.map((type) => (
+                  <NativeSelectOption key={type} value={type}>
+                    {type}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </div>
           </div>
         </FormSection>
 

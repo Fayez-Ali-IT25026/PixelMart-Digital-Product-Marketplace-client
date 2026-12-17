@@ -30,7 +30,7 @@ export function FeaturedProducts({ products }: { products: Product[] }) {
         description="Hand-tested, editor-approved. These are the pieces our team actually keeps on their desks."
         action={
           <Link
-            href="#products"
+            href="/products"
             className="group inline-flex items-center gap-2 text-sm font-medium text-ink"
           >
             View all products

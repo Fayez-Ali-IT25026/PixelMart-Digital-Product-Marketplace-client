@@ -30,6 +30,7 @@ export type ApiProduct = {
   images: string[]
   brand: string | null
   sku: string | null
+  fileType: string | null
   status: ApiProductStatus
   rejectionReason: string | null
   reviewedAt: string | null
@@ -50,6 +51,7 @@ export type AdminApiProduct = {
   images: string[]
   brand: string | null
   sku: string | null
+  fileType: string | null
   status: ApiProductStatus
   rejectionReason: string | null
   reviewedAt: string | null
@@ -83,6 +85,24 @@ export type PaginationMeta = {
   limit: number
   total: number
   totalPages: number
+}
+
+/** Product as returned by the public explore API. */
+export type PublicApiProduct = {
+  id: string
+  name: string
+  description: string
+  category: string
+  price: number
+  discountPrice: number | null
+  stock: number
+  images: string[]
+  brand: string | null
+  fileType: string | null
+  ratingAverage: number
+  ratingCount: number
+  sellerName: string
+  createdAt: string | null
 }
 
 export type ApiSellerApplicationStatus = "pending" | "approved" | "rejected"
