@@ -1,13 +1,9 @@
-import { Boxes } from "lucide-react"
+import { AdminProductsView } from "@/components/features/admin/products/admin-products-view"
 
-import { DashboardPlaceholder } from "@/components/shared/dashboard-placeholder"
+// The admin layout blocks on the session check, so this route has no
+// meaningful instant shell - opt out of instant-navigation validation.
+export const instant = false
 
 export default function AdminProductsPage() {
-  return (
-    <DashboardPlaceholder
-      title="Products"
-      description="Marketplace listings and product moderation will live here once the admin API is connected."
-      icon={Boxes}
-    />
-  )
+  return <AdminProductsView />
 }

@@ -23,7 +23,6 @@ export type FormValues = {
   stock: string
   brand: string
   sku: string
-  status: "draft" | "published"
 }
 
 export type ProductFormPayload = {
@@ -36,7 +35,6 @@ export type ProductFormPayload = {
   images: string[]
   brand: string
   sku: string
-  status: "draft" | "published"
 }
 
 type FieldErrors = Partial<Record<keyof FormValues | "images", string>>
@@ -50,7 +48,6 @@ export const defaultFormValues: FormValues = {
   stock: "1",
   brand: "",
   sku: "",
-  status: "draft",
 }
 
 type ProductFormProps = {
@@ -149,7 +146,6 @@ export function ProductForm({
         images,
         brand: values.brand.trim(),
         sku: values.sku.trim(),
-        status: values.status,
       }
 
       const ok = await onSubmit(payload)
@@ -311,19 +307,12 @@ export function ProductForm({
           />
         </FormSection>
 
-        <FormSection title="Publishing">
-          <div>
-            <Label htmlFor="status">Product status</Label>
-            <NativeSelect
-              id="status"
-              value={values.status}
-              onChange={(event) => update("status", event.target.value as FormValues["status"])}
-              className="mt-1.5 w-full [&>select]:h-10 [&>select]:rounded-xl"
-            >
-              <NativeSelectOption value="draft">Draft - only you can see it</NativeSelectOption>
-              <NativeSelectOption value="published">Published - live in the store</NativeSelectOption>
-            </NativeSelect>
-          </div>
+        <FormSection title="Review & publishing">
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Every product is reviewed by an admin before it appears in the
+            marketplace. Saving changes to an approved product sends it back for
+            review.
+          </p>
 
           <Button
             type="submit"

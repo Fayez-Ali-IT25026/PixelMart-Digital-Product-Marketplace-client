@@ -16,7 +16,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { Badge } from "@/components/ui/badge"
+import { ProductStatusBadge } from "@/components/shared/product-status-badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -39,12 +39,12 @@ import {
   type FormValues,
   type ProductFormPayload,
 } from "@/components/features/seller/product-form"
-import { ApiProduct, authFetch } from "@/lib/api/client"
+import { ApiProduct, authFetch, type ApiProductStatus } from "@/lib/api/client"
 import { categories } from "@/lib/data/categories"
 import { cn, formatDate, formatPrice } from "@/lib/utils"
 import { toast } from "@/components/ui/toast"
 
-type StatusFilter = "all" | "draft" | "published"
+type StatusFilter = "all" | ApiProductStatus
 
 const PAGE_LIMIT = 8
 
@@ -58,7 +58,6 @@ function formValuesFromProduct(product: ApiProduct): FormValues {
     stock: String(product.stock),
     brand: product.brand ?? "",
     sku: product.sku ?? "",
-    status: product.status,
   }
 }
 
@@ -253,8 +252,10 @@ export default function MyProductsPage() {
           className="w-full sm:w-auto [&>select]:h-10 [&>select]:rounded-xl"
         >
           <NativeSelectOption value="all">All statuses</NativeSelectOption>
-          <NativeSelectOption value="draft">Draft</NativeSelectOption>
-          <NativeSelectOption value="published">Published</NativeSelectOption>
+          <NativeSelectOption value="pending">Pending</NativeSelectOption>
+          <NativeSelectOption value="approved">Approved</NativeSelectOption>
+          <NativeSelectOption value="rejected">Rejected</NativeSelectOption>
+          <NativeSelectOption value="archived">Archived</NativeSelectOption>
         </NativeSelect>
       </section>
 
@@ -319,16 +320,20 @@ export default function MyProductsPage() {
                       {product.brand ? (
                         <div className="text-xs text-muted-foreground">{product.brand}</div>
                       ) : null}
+                      {product.status === "rejected" && product.rejectionReason ? (
+                        <div
+                          className="mt-0.5 line-clamp-2 max-w-64 text-xs text-destructive"
+                          title={product.rejectionReason}
+                        >
+                          {product.rejectionReason}
+                        </div>
+                      ) : null}
                     </TableCell>
                     <TableCell>{product.category}</TableCell>
                     <TableCell>{formatPrice(displayPrice)}</TableCell>
                     <TableCell>{product.stock}</TableCell>
                     <TableCell>
-                      <Badge
-                        variant={product.status === "published" ? "default" : "secondary"}
-                      >
-                        {product.status}
-                      </Badge>
+                      <ProductStatusBadge status={product.status} />
                     </TableCell>
                     <TableCell>{formatDate(product.createdAt)}</TableCell>
                     <TableCell className="text-right">
@@ -336,6 +341,12 @@ export default function MyProductsPage() {
                         <Button
                           variant="ghost"
                           size="sm"
+                          disabled={product.status === "archived"}
+                          title={
+                            product.status === "archived"
+                              ? "Archived products cannot be edited"
+                              : undefined
+                          }
                           onClick={() => setEditing(product)}
                         >
                           Edit
@@ -343,6 +354,12 @@ export default function MyProductsPage() {
                         <Button
                           variant="destructive"
                           size="sm"
+                          disabled={product.status === "archived"}
+                          title={
+                            product.status === "archived"
+                              ? "Archived products can only be deleted by an admin"
+                              : undefined
+                          }
                           onClick={() => setDeleteTarget(product)}
                         >
                           Delete

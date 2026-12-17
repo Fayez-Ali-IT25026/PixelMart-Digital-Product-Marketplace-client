@@ -16,21 +16,50 @@ export async function getAuthToken() {
   return data.token ?? null
 }
 
-/** Shape of a product document returned by the Express API. */
+export type ApiProductStatus = "pending" | "approved" | "rejected" | "archived"
+
+/** Shape of a product document returned by the seller API. */
 export type ApiProduct = {
   _id: string
   name: string
   description: string
   category: string
   price: number
-  discountPrice?: number
+  discountPrice: number | null
   stock: number
   images: string[]
-  brand?: string
-  sku?: string
-  status: "draft" | "published"
-  createdAt?: string
-  updatedAt?: string
+  brand: string | null
+  sku: string | null
+  status: ApiProductStatus
+  rejectionReason: string | null
+  reviewedAt: string | null
+  archivedAt: string | null
+  createdAt: string | null
+  updatedAt: string | null
+}
+
+/** Product as returned by the admin moderation API. */
+export type AdminApiProduct = {
+  id: string
+  name: string
+  description: string
+  category: string
+  price: number
+  discountPrice: number | null
+  stock: number
+  images: string[]
+  brand: string | null
+  sku: string | null
+  status: ApiProductStatus
+  rejectionReason: string | null
+  reviewedAt: string | null
+  reviewedByName: string | null
+  archivedAt: string | null
+  sellerId: string
+  sellerName: string
+  sellerEmail: string
+  createdAt: string | null
+  updatedAt: string | null
 }
 
 export type ApiUserRole = "admin" | "seller" | "buyer"
