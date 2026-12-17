@@ -5,6 +5,18 @@ export function formatPrice(value: number) {
   return `Tk ${value.toLocaleString("en-US")}`
 }
 
+/** Formats a date as "Jan 5, 2026"; an em dash when missing or invalid. */
+export function formatDate(value?: string | Date | null) {
+  if (!value) return "—"
+  const date = value instanceof Date ? value : new Date(value)
+  if (Number.isNaN(date.getTime())) return "—"
+  return date.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  })
+}
+
 /** "Ayesha Rahman" -> "AR". Falls back to the PIXELMART initials. */
 export function getInitials(name?: string | null) {
   if (!name) return "PM"

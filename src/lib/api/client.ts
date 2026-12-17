@@ -33,6 +33,29 @@ export type ApiProduct = {
   updatedAt?: string
 }
 
+export type ApiUserRole = "admin" | "seller" | "buyer"
+export type ApiUserStatus = "active" | "blocked"
+
+/** Safe user profile returned by the admin API. */
+export type ApiUser = {
+  id: string
+  name: string
+  email: string
+  role: ApiUserRole
+  status: ApiUserStatus
+  image: string | null
+  emailVerified: boolean
+  createdAt: string | null
+  updatedAt: string | null
+}
+
+export type PaginationMeta = {
+  page: number
+  limit: number
+  total: number
+  totalPages: number
+}
+
 /**
  * Fetches the API with the session JWT attached.
  * Throws when there is no valid token (session expired).

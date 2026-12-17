@@ -41,23 +41,12 @@ import {
 } from "@/components/features/seller/product-form"
 import { ApiProduct, authFetch } from "@/lib/api/client"
 import { categories } from "@/lib/data/categories"
-import { cn, formatPrice } from "@/lib/utils"
+import { cn, formatDate, formatPrice } from "@/lib/utils"
 import { toast } from "@/components/ui/toast"
 
 type StatusFilter = "all" | "draft" | "published"
 
 const PAGE_LIMIT = 8
-
-function formatDate(value?: string) {
-  if (!value) return "—"
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return "—"
-  return date.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  })
-}
 
 function formValuesFromProduct(product: ApiProduct): FormValues {
   return {

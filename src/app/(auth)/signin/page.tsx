@@ -53,7 +53,8 @@ export default function SignInPage() {
   // Already signed in (for example right after returning from Google)?
   // Send the user to the dashboard that matches their stored role.
   useEffect(() => {
-    if (!isPending && session?.user) {
+    // A blocked account keeps its session but is not sent to the dashboard.
+    if (!isPending && session?.user && session.user.status !== "blocked") {
       router.replace(dashboardPathForRole(session.user.role))
     }
   }, [isPending, session, router])

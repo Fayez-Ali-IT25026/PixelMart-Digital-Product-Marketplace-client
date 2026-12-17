@@ -1,6 +1,8 @@
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { jwt } from "better-auth/plugins";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
+import { ObjectId } from "mongodb";
 
 import { db, mongoClient } from "@/lib/db";
 
@@ -40,6 +42,14 @@ export const auth = betterAuth({
         // "buyer" by default, "seller" through the role-selection route.
         input: false,
       },
+      // Account status is managed by admins through the Express API.
+      // A missing value is treated as "active".
+      status: {
+        type: "string",
+        required: false,
+        defaultValue: "active",
+        input: false,
+      },
     },
   },
 
@@ -47,10 +57,28 @@ export const auth = betterAuth({
     user: {
       create: {
         before: async (user) => {
-          // Every public sign-up (email or Google) starts as "buyer".
-          // "seller" is granted afterwards by /api/account/role and
+          // Every public sign-up (email or Google) starts as an active
+          // "buyer". "seller" is granted afterwards by /api/account/role and
           // "admin" can only be assigned by an authorized administrator.
-          return { data: { ...user, role: "buyer" } };
+          return { data: { ...user, role: "buyer", status: "active" } };
+        },
+      },
+    },
+    session: {
+      create: {
+        before: async (session) => {
+          // Blocked accounts cannot start new sessions. Existing sessions are
+          // also rejected by the API (verifyToken) and the dashboard guards.
+          const user = await db.collection("user").findOne(
+            { _id: new ObjectId(session.userId) },
+            { projection: { status: 1 } }
+          );
+
+          if (user?.status === "blocked") {
+            throw new APIError("FORBIDDEN", {
+              message: "Your account has been blocked. Please contact support.",
+            });
+          }
         },
       },
     },

@@ -10,8 +10,14 @@ import { dashboardPathForRole, type Role } from "@/lib/auth/roles"
  * Reads the Better Auth session for a request (server-side).
  * Pass `await headers()` from a page or `request.headers` from a route handler.
  */
-export function getSession(requestHeaders: Headers) {
-  return auth.api.getSession({ headers: requestHeaders })
+export async function getSession(requestHeaders: Headers) {
+  const session = await auth.api.getSession({ headers: requestHeaders })
+  if (!session) return null
+
+  // A blocked account keeps its session row, but must not use the platform.
+  if (session.user.status === "blocked") return null
+
+  return session
 }
 
 /** True when the session belongs to a user with one of the given roles. */
