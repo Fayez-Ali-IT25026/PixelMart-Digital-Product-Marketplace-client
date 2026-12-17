@@ -1,13 +1,9 @@
-import { Store } from "lucide-react"
+import { SellerApplicationsView } from "@/components/features/admin/sellers/seller-applications-view"
 
-import { DashboardPlaceholder } from "@/components/shared/dashboard-placeholder"
+// The admin layout blocks on the session check, so this route has no
+// meaningful instant shell - opt out of instant-navigation validation.
+export const instant = false
 
 export default function AdminSellersPage() {
-  return (
-    <DashboardPlaceholder
-      title="Seller Applications"
-      description="Seller applications and approvals will live here once the admin API is connected."
-      icon={Store}
-    />
-  )
+  return <SellerApplicationsView />
 }

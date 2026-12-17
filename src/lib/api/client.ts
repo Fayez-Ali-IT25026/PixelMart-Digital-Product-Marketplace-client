@@ -56,6 +56,27 @@ export type PaginationMeta = {
   totalPages: number
 }
 
+export type ApiSellerApplicationStatus = "pending" | "approved" | "rejected"
+
+/** Seller application with the applicant's safe profile info joined in. */
+export type ApiSellerApplication = {
+  id: string
+  userId: string
+  applicantName: string
+  applicantEmail: string
+  status: ApiSellerApplicationStatus
+  businessName: string
+  businessDescription: string
+  phone: string
+  address: string
+  website: string | null
+  submittedAt: string
+  reviewedAt: string | null
+  reviewedBy: string | null
+  reviewedByName?: string | null
+  rejectionReason: string | null
+}
+
 /**
  * Fetches the API with the session JWT attached.
  * Throws when there is no valid token (session expired).

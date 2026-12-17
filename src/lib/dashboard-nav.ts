@@ -68,7 +68,6 @@ export const dashboardNav: Record<Role, DashboardNavGroup[]> = {
           title: "Become a seller",
           href: "/dashboard/buyer/become-seller",
           icon: Store,
-          soon: true,
         },
       ],
     },

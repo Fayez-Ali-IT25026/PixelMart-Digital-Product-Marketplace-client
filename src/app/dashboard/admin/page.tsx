@@ -10,6 +10,9 @@ import type {
 } from "@/lib/admin/types"
 import { getCurrentSession } from "@/lib/auth/session"
 
+// The role check in the admin layout must finish before the overview renders.
+export const instant = false
+
 export default async function AdminDashboardPage() {
   const session = await getCurrentSession()
   const user = session?.user

@@ -6,7 +6,7 @@ export default function BuyerDashboardPage() {
   return (
     <DashboardPlaceholder
       title="Buyer overview"
-      description="Your orders, wishlist and seller application will live here. This page is built in the next step."
+      description="Your orders and wishlist will live here. This page is built in the next step."
       icon={LayoutDashboard}
     />
   )
