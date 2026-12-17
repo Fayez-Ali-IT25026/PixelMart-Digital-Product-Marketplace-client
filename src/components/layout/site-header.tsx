@@ -8,7 +8,7 @@ import { Heart, Menu, Search, ShoppingBag } from "lucide-react"
 import { SiteLogo } from "@/components/layout/site-logo"
 import { useStore } from "@/components/shared/store-provider"
 import { AccountMenu, MobileAccountCard } from "@/components/layout/user-menu"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
   Sheet,
@@ -118,10 +118,12 @@ export function SiteHeader() {
               </span>
             </Button>
 
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-9 rounded-full text-ink"
+            <Link
+              href="/cart"
+              className={cn(
+                buttonVariants({ variant: "ghost", size: "icon" }),
+                "size-9 rounded-full text-ink"
+              )}
               aria-label={`Shopping cart, ${cartCount} items`}
             >
               <span className="relative">
@@ -132,7 +134,7 @@ export function SiteHeader() {
                   </span>
                 ) : null}
               </span>
-            </Button>
+            </Link>
 
             <AccountMenu />
 

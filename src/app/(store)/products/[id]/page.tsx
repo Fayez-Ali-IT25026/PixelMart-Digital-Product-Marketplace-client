@@ -22,21 +22,11 @@ type ProductDetailsPageProps = {
 // Everything on this page depends on the product id, so it renders per request.
 export const instant = false
 
-// Shared between generateMetadata and the page - one API call per request.
 const getProduct = cache(fetchPublicProduct)
 
-export async function generateMetadata({
-  params,
-}: ProductDetailsPageProps): Promise<Metadata> {
-  const { id } = await params
-  const product = await getProduct(id).catch(() => null)
-
-  if (!product) return { title: "Product not found - PIXELMART" }
-
-  return {
-    title: `${product.name} - PIXELMART`,
-    description: product.description.slice(0, 150),
-  }
+export const metadata: Metadata = {
+  title: "Product details - PIXELMART",
+  description: "View product details, pricing and verified reviews on PIXELMART.",
 }
 
 function DetailRow({ label, value }: { label: string; value: React.ReactNode }) {
@@ -197,10 +187,7 @@ export default async function ProductDetailsPage({ params }: ProductDetailsPageP
           </section>
         </div>
 
-        <ProductReviews
-          ratingAverage={product.ratingAverage}
-          ratingCount={product.ratingCount}
-        />
+        <ProductReviews productId={product.id} />
       </div>
     </main>
   )

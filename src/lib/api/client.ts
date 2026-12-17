@@ -119,6 +119,65 @@ export type PublicApiSeller = {
   memberSince: string | null
 }
 
+/** One priced cart line, computed by the backend from current product data. */
+export type ApiCartItem = {
+  productId: string
+  name: string
+  image: string | null
+  sellerId: string
+  sellerName: string
+  price: number
+  discountPrice: number | null
+  effectivePrice: number
+  quantity: number
+  lineTotal: number
+  stock: number
+  available: boolean
+  reason: string | null
+}
+
+export type ApiCartSummary = {
+  itemCount: number
+  subtotal: number
+  discount: number
+  finalAmount: number
+}
+
+export type ApiCart = {
+  items: ApiCartItem[]
+  summary: ApiCartSummary
+}
+
+export type ApiCheckoutQuote = ApiCart & {
+  mode: "cart" | "buy-now"
+  canCheckout: boolean
+}
+
+export type ApiReview = {
+  id: string
+  productId: string
+  userId: string
+  reviewerName: string
+  rating: number
+  text: string
+  verifiedPurchase: true
+  createdAt: string | null
+  updatedAt: string | null
+}
+
+export type ApiReviewSummary = {
+  average: number
+  count: number
+}
+
+export type ApiReviewEligibility = {
+  canReview: boolean
+  hasPurchased: boolean
+  isSeller: boolean
+  reason: string | null
+  myReview: ApiReview | null
+}
+
 export type ApiSellerApplicationStatus = "pending" | "approved" | "rejected"
 
 /** Seller application with the applicant's safe profile info joined in. */
