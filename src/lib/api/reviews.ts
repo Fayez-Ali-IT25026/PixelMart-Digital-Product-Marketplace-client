@@ -1,9 +1,11 @@
 import {
   API_URL,
   authFetch,
+  type ApiMyReview,
   type ApiReview,
   type ApiReviewEligibility,
   type ApiReviewSummary,
+  type ApiReviewableProduct,
   type PaginationMeta,
 } from "@/lib/api/client"
 
@@ -85,6 +87,42 @@ export async function updateReview(
 
   if (!response.ok || !body?.data) {
     throw new Error(body?.message ?? "Couldn't update your review")
+  }
+  return body.data
+}
+
+/** GET /reviews/mine - the signed-in buyer's own reviews. */
+export async function fetchMyReviews(page = 1, limit = 10) {
+  const response = await authFetch(`/reviews/mine?page=${page}&limit=${limit}`)
+  const body = (await response.json().catch(() => null)) as
+    | {
+        data?: ApiMyReview[]
+        summary?: { total: number; averageRating: number }
+        meta?: PaginationMeta
+        message?: string
+      }
+    | null
+
+  if (!response.ok || !body?.data || !body.meta || !body.summary) {
+    throw new Error(body?.message ?? "Couldn't load your reviews")
+  }
+
+  return {
+    reviews: body.data,
+    summary: body.summary,
+    meta: body.meta,
+  }
+}
+
+/** GET /reviews/eligible-products - paid purchases without a review. */
+export async function fetchReviewableProducts() {
+  const response = await authFetch("/reviews/eligible-products")
+  const body = (await response.json().catch(() => null)) as
+    | { data?: ApiReviewableProduct[]; message?: string }
+    | null
+
+  if (!response.ok || !body?.data) {
+    throw new Error(body?.message ?? "Couldn't load products to review")
   }
   return body.data
 }

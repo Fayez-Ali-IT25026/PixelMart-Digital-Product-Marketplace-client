@@ -59,6 +59,7 @@ export const dashboardNav: Record<Role, DashboardNavGroup[]> = {
         { title: "Overview", href: "/dashboard/buyer", icon: LayoutDashboard },
         { title: "Orders", href: "/dashboard/buyer/orders", icon: Package, soon: true },
         { title: "Wishlist", href: "/dashboard/buyer/wishlist", icon: Heart, soon: true },
+        { title: "My Reviews", href: "/dashboard/buyer/reviews", icon: Star },
       ],
     },
     {

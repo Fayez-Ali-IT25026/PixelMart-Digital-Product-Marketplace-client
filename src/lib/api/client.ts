@@ -189,6 +189,26 @@ export type ApiReviewEligibility = {
   myReview: ApiReview | null
 }
 
+/** A review in the buyer's own review list, with its product summary. */
+export type ApiMyReview = ApiReview & {
+  product: {
+    id: string
+    name: string
+    category: string
+    image: string | null
+  } | null
+}
+
+/** A purchased product that hasn't been reviewed yet. */
+export type ApiReviewableProduct = {
+  id: string
+  name: string
+  category: string
+  image: string | null
+  price: number
+  purchasedAt: string | null
+}
+
 export type ApiSellerApplicationStatus = "pending" | "approved" | "rejected"
 
 /** Seller application with the applicant's safe profile info joined in. */
