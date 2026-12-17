@@ -16,7 +16,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
-import type { Role } from "@/lib/roles"
+import type { Role } from "@/lib/auth/roles"
 
 export type DashboardNavItem = {
   title: string

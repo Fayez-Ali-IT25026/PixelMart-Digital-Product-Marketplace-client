@@ -38,9 +38,9 @@ import {
   ProductForm,
   type FormValues,
   type ProductFormPayload,
-} from "@/components/dashboard/seller/product-form"
-import { Product, authFetch } from "@/lib/api"
-import { categories } from "@/lib/categories"
+} from "@/components/features/seller/product-form"
+import { ApiProduct, authFetch } from "@/lib/api/client"
+import { categories } from "@/lib/data/categories"
 import { cn, formatPrice } from "@/lib/utils"
 import { toast } from "@/components/ui/toast"
 
@@ -59,7 +59,7 @@ function formatDate(value?: string) {
   })
 }
 
-function formValuesFromProduct(product: Product): FormValues {
+function formValuesFromProduct(product: ApiProduct): FormValues {
   return {
     name: product.name,
     description: product.description,
@@ -74,7 +74,7 @@ function formValuesFromProduct(product: Product): FormValues {
 }
 
 export default function MyProductsPage() {
-  const [products, setProducts] = useState<Product[]>([])
+  const [products, setProducts] = useState<ApiProduct[]>([])
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState("")
@@ -82,8 +82,8 @@ export default function MyProductsPage() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all")
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [deleteTarget, setDeleteTarget] = useState<Product | null>(null)
-  const [editing, setEditing] = useState<Product | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<ApiProduct | null>(null)
+  const [editing, setEditing] = useState<ApiProduct | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -102,7 +102,7 @@ export default function MyProductsPage() {
 
         const response = await authFetch(`/products?${params.toString()}`)
         const data = (await response.json().catch(() => null)) as
-          | { data?: Product[]; meta?: { total: number }; message?: string }
+          | { data?: ApiProduct[]; meta?: { total: number }; message?: string }
           | null
 
         if (!response.ok || !data || !data.data) {
@@ -129,7 +129,7 @@ export default function MyProductsPage() {
     }
   }, [search, category, statusFilter, page])
 
-  async function handleDelete(product: Product) {
+  async function handleDelete(product: ApiProduct) {
     try {
       const response = await authFetch(`/products/${product._id}`, {
         method: "DELETE",
@@ -182,7 +182,7 @@ export default function MyProductsPage() {
         return false
       }
 
-      const updated = (data?.data ?? null) as Product | null
+      const updated = (data?.data ?? null) as ApiProduct | null
       if (updated) {
         setProducts((current) =>
           current.map((item) => (item._id === updated._id ? updated : item))
@@ -398,13 +398,14 @@ export default function MyProductsPage() {
           if (!open) setEditing(null)
         }}
       >
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
           {editing ? (
             <>
               <DialogTitle className="text-base font-semibold">
                 Edit product
               </DialogTitle>
               <ProductForm
+                compact
                 initialValues={formValuesFromProduct(editing)}
                 initialImages={editing.images ?? []}
                 onSubmit={handleEditSubmit}

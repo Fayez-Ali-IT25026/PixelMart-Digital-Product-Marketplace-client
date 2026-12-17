@@ -17,14 +17,15 @@ import {
   UserRound,
 } from "lucide-react"
 
-import { PasswordInput } from "@/components/auth/password-input"
+import { PasswordInput } from "@/components/features/auth/password-input"
+import { FieldError } from "@/components/shared/field-error"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { toast } from "@/components/ui/toast"
-import { authClient } from "@/lib/auth-client"
-import { dashboardPathForRole, PUBLIC_ROLES, type PublicRole } from "@/lib/roles"
+import { authClient } from "@/lib/auth/auth-client"
+import { dashboardPathForRole, PUBLIC_ROLES, type PublicRole } from "@/lib/auth/roles"
 import { cn } from "@/lib/utils"
 import { isValidEmail, isValidImageUrl, passwordIssues } from "@/lib/validation"
 
@@ -60,11 +61,6 @@ const roleOptions = [
     icon: Store,
   },
 ] as const
-
-function FieldError({ message }: { message?: string }) {
-  if (!message) return null
-  return <p className="mt-1.5 text-xs text-destructive">{message}</p>
-}
 
 export default function SignUpPage() {
   const router = useRouter()

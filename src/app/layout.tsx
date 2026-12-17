@@ -3,9 +3,9 @@ import type { ReactNode } from "react"
 import { Geist, Geist_Mono } from "next/font/google"
 import "./globals.css"
 
-import { StoreProvider } from "@/components/store-provider"
+import { StoreProvider } from "@/components/shared/store-provider"
 import { Toaster } from "@/components/ui/toast"
-import { FREE_SHIPPING_THRESHOLD } from "@/lib/products"
+import { FREE_SHIPPING_THRESHOLD } from "@/lib/data/products"
 import { formatPrice } from "@/lib/utils"
 
 const geistSans = Geist({

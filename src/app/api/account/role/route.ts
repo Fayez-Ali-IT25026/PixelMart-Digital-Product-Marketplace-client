@@ -1,8 +1,8 @@
 import { ObjectId } from "mongodb"
 
 import { db } from "@/lib/db"
-import { isPublicRole } from "@/lib/roles"
-import { getSession } from "@/lib/session"
+import { isPublicRole } from "@/lib/auth/roles"
+import { getSession } from "@/lib/auth/session"
 
 /**
  * One-time role choice after registration: buyer -> seller.

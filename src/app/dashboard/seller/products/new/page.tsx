@@ -4,9 +4,9 @@ import Link from "next/link"
 
 import { ArrowLeft } from "lucide-react"
 
-import { ProductForm, defaultFormValues } from "@/components/dashboard/seller/product-form"
+import { ProductForm, defaultFormValues } from "@/components/features/seller/product-form"
 import { buttonVariants } from "@/components/ui/button"
-import { API_URL, getAuthToken } from "@/lib/api"
+import { authFetch } from "@/lib/api/client"
 import { toast } from "@/components/ui/toast"
 import { cn } from "@/lib/utils"
 
@@ -35,8 +35,14 @@ export default function AddProductPage() {
         initialValues={defaultFormValues}
         initialImages={[]}
         onSubmit={async (payload) => {
-          const token = await getAuthToken()
-          if (!token) {
+          let response: Response
+          try {
+            response = await authFetch("/products", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify(payload),
+            })
+          } catch {
             toast.add({
               title: "Session expired",
               description: "Please sign in again to add products.",
@@ -45,14 +51,6 @@ export default function AddProductPage() {
             return false
           }
 
-          const response = await fetch(`${API_URL}/products`, {
-            method: "POST",
-            headers: {
-              "content-type": "application/json",
-              authorization: `Bearer ${token}`,
-            },
-            body: JSON.stringify(payload),
-          })
           const data = await response.json().catch(() => null)
 
           if (!response.ok) {

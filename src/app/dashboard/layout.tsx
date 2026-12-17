@@ -2,9 +2,9 @@ import type { ReactNode } from "react"
 
 import { redirect } from "next/navigation"
 
-import { DashboardShell } from "@/components/dashboard/dashboard-shell"
-import type { Role } from "@/lib/roles"
-import { getCurrentSession } from "@/lib/session"
+import { DashboardShell } from "@/components/layout/dashboard-shell"
+import type { Role } from "@/lib/auth/roles"
+import { getCurrentSession } from "@/lib/auth/session"
 
 // The session check must finish before anything renders, so dashboard
 // navigations are allowed to block while the user is verified.

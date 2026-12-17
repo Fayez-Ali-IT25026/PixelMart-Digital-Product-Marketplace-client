@@ -95,6 +95,8 @@ function Carousel({
 
   React.useEffect(() => {
     if (!api) return
+    // Sync the initial carousel state, then subscribe to changes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing external carousel state
     onSelect(api)
     api.on("reInit", onSelect)
     api.on("select", onSelect)

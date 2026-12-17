@@ -1,11 +1,11 @@
-import { BrandMarquee } from "@/components/brand-marquee"
-import { CategoriesSection } from "@/components/categories-section"
-import { FeaturedProducts } from "@/components/featured-products"
-import { Hero } from "@/components/hero"
-import { Newsletter } from "@/components/newsletter"
-import { PromoBanner } from "@/components/promo-banner"
-import { WhyChooseUs } from "@/components/why-choose-us"
-import { products } from "@/lib/products"
+import { BrandMarquee } from "@/components/features/storefront/brand-marquee"
+import { CategoriesSection } from "@/components/features/storefront/categories-section"
+import { FeaturedProducts } from "@/components/features/storefront/featured-products"
+import { Hero } from "@/components/features/storefront/hero"
+import { Newsletter } from "@/components/features/storefront/newsletter"
+import { PromoBanner } from "@/components/features/storefront/promo-banner"
+import { WhyChooseUs } from "@/components/features/storefront/why-choose-us"
+import { products } from "@/lib/data/products"
 
 export default function Home() {
   return (

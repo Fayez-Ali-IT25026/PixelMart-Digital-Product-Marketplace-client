@@ -7,17 +7,17 @@ import {
   XCircle,
 } from "lucide-react"
 
-import { AddProductButton } from "@/components/dashboard/seller/add-product-button"
-import { BestSellingProducts } from "@/components/dashboard/seller/best-selling-products"
-import { SalesEarningsChart } from "@/components/dashboard/seller/sales-earnings-chart"
-import { StatCard } from "@/components/dashboard/seller/stat-card"
+import { AddProductButton } from "@/components/features/seller/add-product-button"
+import { BestSellingProducts } from "@/components/features/seller/best-selling-products"
+import { SalesEarningsChart } from "@/components/features/seller/sales-earnings-chart"
+import { StatCard } from "@/components/features/seller/stat-card"
 import {
   bestSellers,
   monthlyPerformance,
   productStats,
   salesSummary,
-} from "@/lib/seller-overview-data"
-import { getCurrentSession } from "@/lib/session"
+} from "@/lib/data/seller-overview-data"
+import { getCurrentSession } from "@/lib/auth/session"
 import { formatPrice } from "@/lib/utils"
 
 export default async function SellerDashboardPage() {

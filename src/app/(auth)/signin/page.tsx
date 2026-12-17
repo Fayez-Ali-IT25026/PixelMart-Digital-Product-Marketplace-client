@@ -7,13 +7,13 @@ import { useRouter } from "next/navigation"
 
 import { ArrowRight, CircleAlert, Loader2, Mail } from "lucide-react"
 
-import { PasswordInput } from "@/components/auth/password-input"
+import { PasswordInput } from "@/components/features/auth/password-input"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { toast } from "@/components/ui/toast"
-import { authClient } from "@/lib/auth-client"
-import { dashboardPathForRole } from "@/lib/roles"
+import { authClient } from "@/lib/auth/auth-client"
+import { dashboardPathForRole } from "@/lib/auth/roles"
 import { isValidEmail } from "@/lib/validation"
 
 function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 
-import { requireDashboardRole } from "@/lib/session"
+import { requireDashboardRole } from "@/lib/auth/session"
 
 export default async function AdminDashboardLayout({
   children,

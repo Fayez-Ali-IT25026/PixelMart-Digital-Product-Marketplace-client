@@ -2,10 +2,11 @@ export function isValidEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
 }
 
-/** Password rules: 6+ characters with at least one uppercase and one lowercase letter. */
+/** Password rules: 8+ characters with at least one uppercase and one lowercase letter. */
 export function passwordIssues(password: string) {
   const issues: string[] = []
-  if (password.length < 6) issues.push("At least 6 characters")
+  // Better Auth rejects passwords shorter than 8 characters.
+  if (password.length < 8) issues.push("At least 8 characters")
   if (!/[A-Z]/.test(password)) issues.push("One uppercase letter")
   if (!/[a-z]/.test(password)) issues.push("One lowercase letter")
   return issues

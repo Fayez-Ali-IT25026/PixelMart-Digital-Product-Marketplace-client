@@ -1,6 +1,6 @@
 import { LayoutDashboard } from "lucide-react"
 
-import { DashboardPlaceholder } from "@/components/dashboard/dashboard-placeholder"
+import { DashboardPlaceholder } from "@/components/shared/dashboard-placeholder"
 
 export default function BuyerDashboardPage() {
   return (

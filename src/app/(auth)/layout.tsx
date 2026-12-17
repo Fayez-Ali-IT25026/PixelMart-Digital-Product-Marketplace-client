@@ -2,10 +2,10 @@ import type { ReactNode } from "react"
 
 import { RotateCcw, ShieldCheck, Sparkles, Truck } from "lucide-react"
 
-import { ProductArt } from "@/components/product-art"
-import { SiteFooter } from "@/components/site-footer"
-import { SiteHeader } from "@/components/site-header"
-import { FREE_SHIPPING_THRESHOLD } from "@/lib/products"
+import { ProductArt } from "@/components/features/storefront/product-art"
+import { SiteFooter } from "@/components/layout/site-footer"
+import { SiteHeader } from "@/components/layout/site-header"
+import { FREE_SHIPPING_THRESHOLD } from "@/lib/data/products"
 import { formatPrice } from "@/lib/utils"
 
 export default function AuthLayout({ children }: { children: ReactNode }) {

@@ -1,4 +1,4 @@
-import { getSession } from "@/lib/session"
+import { getSession } from "@/lib/auth/session"
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024 // 5 MB
 
