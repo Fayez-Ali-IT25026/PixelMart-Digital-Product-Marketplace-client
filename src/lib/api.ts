@@ -15,3 +15,34 @@ export async function getAuthToken() {
   const data = (await response.json()) as { token?: string }
   return data.token ?? null
 }
+
+/** Shape of a product document returned by the API. */
+export type Product = {
+  _id: string
+  name: string
+  description: string
+  category: string
+  price: number
+  discountPrice?: number
+  stock: number
+  images: string[]
+  brand?: string
+  sku?: string
+  status: "draft" | "published"
+  createdAt?: string
+  updatedAt?: string
+}
+
+/**
+ * Fetches the API with the session JWT attached.
+ * Throws when there is no valid token (session expired).
+ */
+export async function authFetch(path: string, init?: RequestInit) {
+  const token = await getAuthToken()
+  if (!token) throw new Error("Session expired")
+
+  return fetch(`${API_URL}${path}`, {
+    ...init,
+    headers: { ...init?.headers, authorization: `Bearer ${token}` },
+  })
+}
