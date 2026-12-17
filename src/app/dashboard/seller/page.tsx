@@ -10,7 +10,7 @@ import {
 import { AddProductButton } from "@/components/features/seller/add-product-button"
 import { BestSellingProducts } from "@/components/features/seller/best-selling-products"
 import { SalesEarningsChart } from "@/components/features/seller/sales-earnings-chart"
-import { StatCard } from "@/components/features/seller/stat-card"
+import { StatCard } from "@/components/shared/stat-card"
 import {
   bestSellers,
   monthlyPerformance,

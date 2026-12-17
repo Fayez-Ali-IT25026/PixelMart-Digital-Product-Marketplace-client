@@ -17,17 +17,7 @@ import {
 import { toast } from "@/components/ui/toast"
 import { authClient } from "@/lib/auth/auth-client"
 import { dashboardPathForRole } from "@/lib/auth/roles"
-import { cn } from "@/lib/utils"
-
-function initials(name?: string | null) {
-  if (!name) return "PM"
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("")
-}
+import { cn, getInitials } from "@/lib/utils"
 
 function roleLabel(role?: string | null) {
   return (role ?? "buyer").charAt(0).toUpperCase() + (role ?? "buyer").slice(1)
@@ -93,7 +83,7 @@ export function AccountMenu() {
         <Avatar className="size-9">
           {user.image ? <AvatarImage src={user.image} alt="" /> : null}
           <AvatarFallback className="bg-ink text-[11px] font-semibold text-paper">
-            {initials(user.name)}
+            {getInitials(user.name)}
           </AvatarFallback>
         </Avatar>
       </PopoverTrigger>
@@ -103,7 +93,7 @@ export function AccountMenu() {
           <Avatar className="size-10">
             {user.image ? <AvatarImage src={user.image} alt="" /> : null}
             <AvatarFallback className="bg-ink text-xs font-semibold text-paper">
-              {initials(user.name)}
+              {getInitials(user.name)}
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0">
@@ -180,7 +170,7 @@ export function MobileAccountCard() {
         <Avatar className="size-10">
           {user.image ? <AvatarImage src={user.image} alt="" /> : null}
           <AvatarFallback className="bg-ink text-xs font-semibold text-paper">
-            {initials(user.name)}
+            {getInitials(user.name)}
           </AvatarFallback>
         </Avatar>
         <div className="min-w-0">

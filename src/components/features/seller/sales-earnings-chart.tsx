@@ -10,13 +10,11 @@ import {
   YAxis,
 } from "recharts"
 
+import { CHART_COLORS } from "@/lib/chart-palette"
 import type { MonthlyPerformancePoint } from "@/lib/data/seller-overview-data"
 import { cn, formatPrice } from "@/lib/utils"
 
-const BRAND = "#ff4a1c"
-const INK = "#16150f"
-const GRID = "#e4e0d4"
-const MUTED = "#6f6b5f"
+const { brand: BRAND, ink: INK, grid: GRID, muted: MUTED } = CHART_COLORS
 
 function LegendDot({ color, label }: { color: string; label: string }) {
   return (

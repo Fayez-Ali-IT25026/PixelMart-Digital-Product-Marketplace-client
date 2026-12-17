@@ -1,7 +1,6 @@
 import {
   Boxes,
   CircleUserRound,
-  ClipboardCheck,
   Heart,
   LayoutDashboard,
   Package,
@@ -105,16 +104,24 @@ export const dashboardNav: Record<Role, DashboardNavGroup[]> = {
   ],
   admin: [
     {
-      label: "Management",
+      label: "Platform",
       items: [
         { title: "Overview", href: "/dashboard/admin", icon: LayoutDashboard },
+        { title: "Users", href: "/dashboard/admin/users", icon: Users },
         {
-          title: "Seller applications",
-          href: "/dashboard/admin/seller-applications",
-          icon: ClipboardCheck,
-          soon: true,
+          title: "Seller Applications",
+          href: "/dashboard/admin/sellers",
+          icon: Store,
         },
-        { title: "Users", href: "/dashboard/admin/users", icon: Users, soon: true },
+      ],
+    },
+    {
+      label: "Marketplace",
+      items: [
+        { title: "Products", href: "/dashboard/admin/products", icon: Boxes },
+        { title: "Orders", href: "/dashboard/admin/orders", icon: Package },
+        { title: "Payments", href: "/dashboard/admin/payments", icon: Wallet },
+        { title: "Reviews", href: "/dashboard/admin/reviews", icon: Star },
       ],
     },
   ],
