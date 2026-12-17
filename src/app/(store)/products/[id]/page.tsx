@@ -11,6 +11,7 @@ import { ProductPurchaseActions } from "@/components/features/storefront/product
 import { ProductReviews } from "@/components/features/storefront/product-details/product-reviews"
 import { SellerCard } from "@/components/features/storefront/product-details/seller-card"
 import { StarRating } from "@/components/shared/star-rating"
+import { WishlistButton } from "@/components/shared/wishlist-button"
 import { Badge } from "@/components/ui/badge"
 import { fetchPublicProduct } from "@/lib/api/public-products"
 import { formatDate, formatFileSize, formatPrice } from "@/lib/utils"
@@ -141,6 +142,14 @@ export default async function ProductDetailsPage({ params }: ProductDetailsPageP
               sellerId={product.sellerId}
               stock={product.stock}
             />
+
+            <div className="mt-3">
+              <WishlistButton
+                productId={product.id}
+                variant="button"
+                className="w-full sm:w-auto"
+              />
+            </div>
 
             <SellerCard sellerId={product.sellerId} sellerName={product.sellerName} />
 

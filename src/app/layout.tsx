@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google"
 import "./globals.css"
 
 import { StoreProvider } from "@/components/shared/store-provider"
+import { WishlistProvider } from "@/components/shared/wishlist-provider"
 import { Toaster } from "@/components/ui/toast"
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/data/products"
 import { formatPrice } from "@/lib/utils"
@@ -33,13 +34,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="flex min-h-full flex-col">
         <Toaster>
           <StoreProvider>
-            <a
-              href="#main"
-              className="sr-only z-[60] rounded-full bg-ink px-4 py-2 text-sm text-paper focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
-            >
-              Skip to content
-            </a>
-            {children}
+            <WishlistProvider>
+              <a
+                href="#main"
+                className="sr-only z-[60] rounded-full bg-ink px-4 py-2 text-sm text-paper focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+              >
+                Skip to content
+              </a>
+              {children}
+            </WishlistProvider>
           </StoreProvider>
         </Toaster>
       </body>

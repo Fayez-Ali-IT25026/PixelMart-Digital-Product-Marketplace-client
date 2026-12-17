@@ -199,6 +199,27 @@ export type ApiMyReview = ApiReview & {
   } | null
 }
 
+/** One saved product in the buyer's wishlist. */
+export type ApiWishlistItem = {
+  productId: string
+  name: string
+  category: string
+  image: string | null
+  sellerId: string
+  sellerName: string
+  price: number
+  discountPrice: number | null
+  ratingAverage: number
+  ratingCount: number
+  available: boolean
+  reason: string | null
+}
+
+export type ApiWishlist = {
+  items: ApiWishlistItem[]
+  total: number
+}
+
 /** A purchased product that hasn't been reviewed yet. */
 export type ApiReviewableProduct = {
   id: string

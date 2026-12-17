@@ -3,6 +3,7 @@ import Link from "next/link"
 import { Package } from "lucide-react"
 
 import { StarRating } from "@/components/shared/star-rating"
+import { WishlistButton } from "@/components/shared/wishlist-button"
 import { buttonVariants } from "@/components/ui/button"
 import type { PublicApiProduct } from "@/lib/api/client"
 import { formatPrice } from "@/lib/utils"
@@ -40,10 +41,12 @@ export function ExploreProductCard({ product }: { product: PublicApiProduct }) {
         ) : null}
 
         {product.fileType ? (
-          <span className="absolute top-3 right-3 rounded-full bg-white/85 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-ink backdrop-blur">
+          <span className="absolute bottom-3 left-3 rounded-full bg-white/85 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-ink backdrop-blur">
             {product.fileType}
           </span>
         ) : null}
+
+        <WishlistButton productId={product.id} className="absolute top-3 right-3" />
       </div>
 
       <div className="flex flex-1 flex-col p-4 sm:p-5">

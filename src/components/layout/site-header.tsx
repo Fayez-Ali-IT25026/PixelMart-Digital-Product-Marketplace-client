@@ -7,6 +7,7 @@ import { Heart, Menu, Search, ShoppingBag } from "lucide-react"
 
 import { SiteLogo } from "@/components/layout/site-logo"
 import { useStore } from "@/components/shared/store-provider"
+import { useWishlist } from "@/components/shared/wishlist-provider"
 import { AccountMenu, MobileAccountCard } from "@/components/layout/user-menu"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -52,7 +53,8 @@ function SearchField({ className }: { className?: string }) {
 
 export function SiteHeader() {
   const pathname = usePathname()
-  const { cartCount, wishlist } = useStore()
+  const { cartCount } = useStore()
+  const wishlist = useWishlist()
 
   return (
     <>
@@ -102,21 +104,23 @@ export function SiteHeader() {
           <div className="flex items-center gap-1.5 sm:gap-2">
             <SearchField className="hidden w-56 xl:flex" />
 
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-9 rounded-full text-ink"
-              aria-label="Wishlist"
+            <Link
+              href="/dashboard/buyer/wishlist"
+              className={cn(
+                buttonVariants({ variant: "ghost", size: "icon" }),
+                "size-9 rounded-full text-ink"
+              )}
+              aria-label={`Wishlist, ${wishlist.count} items`}
             >
               <span className="relative">
                 <Heart className="size-[18px]" />
-                {wishlist.length > 0 ? (
+                {wishlist.count > 0 ? (
                   <span className="absolute -top-1.5 -right-2 flex size-4 items-center justify-center rounded-full bg-brand text-[9px] font-semibold text-brand-foreground">
-                    {wishlist.length}
+                    {wishlist.count}
                   </span>
                 ) : null}
               </span>
-            </Button>
+            </Link>
 
             <Link
               href="/cart"
