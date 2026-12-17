@@ -31,6 +31,8 @@ export type ApiProduct = {
   brand: string | null
   sku: string | null
   fileType: string | null
+  fileSizeBytes: number | null
+  tags: string[]
   status: ApiProductStatus
   rejectionReason: string | null
   reviewedAt: string | null
@@ -99,10 +101,22 @@ export type PublicApiProduct = {
   images: string[]
   brand: string | null
   fileType: string | null
+  fileSizeBytes: number | null
+  tags: string[]
   ratingAverage: number
   ratingCount: number
+  sellerId: string
   sellerName: string
   createdAt: string | null
+  updatedAt: string | null
+}
+
+/** Public seller profile - never includes email. */
+export type PublicApiSeller = {
+  id: string
+  name: string
+  image: string | null
+  memberSince: string | null
 }
 
 export type ApiSellerApplicationStatus = "pending" | "approved" | "rejected"

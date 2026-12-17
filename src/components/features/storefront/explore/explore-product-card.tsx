@@ -1,7 +1,9 @@
+import Link from "next/link"
+
 import { Package } from "lucide-react"
 
 import { StarRating } from "@/components/shared/star-rating"
-import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import type { PublicApiProduct } from "@/lib/api/client"
 import { formatPrice } from "@/lib/utils"
 
@@ -79,15 +81,16 @@ export function ExploreProductCard({ product }: { product: PublicApiProduct }) {
           ) : null}
         </div>
 
-        <Button
-          variant="outline"
-          size="sm"
-          disabled
-          title="Product details arrive in the next stage"
-          className="mt-3 w-full rounded-full"
+        <Link
+          href={`/products/${product.id}`}
+          className={buttonVariants({
+            variant: "outline",
+            size: "sm",
+            className: "mt-3 w-full rounded-full",
+          })}
         >
           View Details
-        </Button>
+        </Link>
       </div>
     </article>
   )

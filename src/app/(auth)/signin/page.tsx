@@ -1,9 +1,9 @@
 "use client"
 
-import { useEffect, useState, type FormEvent } from "react"
+import { Suspense, useEffect, useState, type FormEvent } from "react"
 
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 
 import { ArrowRight, CircleAlert, Loader2, Mail } from "lucide-react"
 
@@ -39,8 +39,16 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
   )
 }
 
-export default function SignInPage() {
+/** Only same-site paths are accepted, so ?redirect= can't become an open redirect. */
+function safeRedirect(value: string | null) {
+  if (!value || !value.startsWith("/") || value.startsWith("//")) return null
+  return value
+}
+
+function SignInForm() {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const redirect = safeRedirect(searchParams.get("redirect"))
   const { data: session, isPending } = authClient.useSession()
 
   const [email, setEmail] = useState("")
@@ -55,9 +63,9 @@ export default function SignInPage() {
   useEffect(() => {
     // A blocked account keeps its session but is not sent to the dashboard.
     if (!isPending && session?.user && session.user.status !== "blocked") {
-      router.replace(dashboardPathForRole(session.user.role))
+      router.replace(redirect ?? dashboardPathForRole(session.user.role))
     }
-  }, [isPending, session, router])
+  }, [isPending, session, router, redirect])
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -85,7 +93,7 @@ export default function SignInPage() {
     }
 
     toast.add({ title: "Welcome back!", type: "success" })
-    router.push(dashboardPathForRole(data?.user?.role))
+    router.push(redirect ?? dashboardPathForRole(data?.user?.role))
   }
 
   async function handleGoogle() {
@@ -93,7 +101,10 @@ export default function SignInPage() {
     setFormError("")
     const { error } = await authClient.signIn.social({
       provider: "google",
-      callbackURL: "/signin",
+      // Come back to sign-in with the intended destination preserved.
+      callbackURL: redirect
+        ? `/signin?redirect=${encodeURIComponent(redirect)}`
+        : "/signin",
     })
     if (error) {
       setGoogleLoading(false)
@@ -236,5 +247,19 @@ export default function SignInPage() {
         </Link>
       </p>
     </div>
+  )
+}
+
+export default function SignInPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex h-72 items-center justify-center">
+          <Loader2 className="size-6 animate-spin text-muted-foreground" />
+        </div>
+      }
+    >
+      <SignInForm />
+    </Suspense>
   )
 }

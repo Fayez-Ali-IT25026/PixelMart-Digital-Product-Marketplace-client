@@ -13,6 +13,7 @@ export type PublicProductFilters = {
   maxPrice?: string
   rating?: string
   fileType?: string
+  sellerId?: string
   sort?: PublicProductSort
   page?: number
   limit?: number
@@ -37,11 +38,14 @@ export async function fetchPublicProducts(filters: PublicProductFilters = {}) {
   if (filters.maxPrice?.trim()) params.set("maxPrice", filters.maxPrice.trim())
   if (filters.rating) params.set("rating", filters.rating)
   if (filters.fileType) params.set("fileType", filters.fileType)
+  if (filters.sellerId) params.set("sellerId", filters.sellerId)
   params.set("sort", filters.sort ?? "newest")
   params.set("page", String(filters.page ?? 1))
   params.set("limit", String(filters.limit ?? 12))
 
-  const response = await fetch(`${API_URL}/public/products?${params.toString()}`)
+  const response = await fetch(`${API_URL}/public/products?${params.toString()}`, {
+    cache: "no-store",
+  })
   const body = (await response.json().catch(() => null)) as PublicProductsResponse | null
 
   if (!response.ok || !body?.data || !body.meta) {
@@ -49,4 +53,26 @@ export async function fetchPublicProducts(filters: PublicProductFilters = {}) {
   }
 
   return { products: body.data, meta: body.meta }
+}
+
+/**
+ * GET /public/products/:id - approved products only.
+ * Returns null for a missing or unpublished product so the caller can 404.
+ */
+export async function fetchPublicProduct(productId: string) {
+  const response = await fetch(`${API_URL}/public/products/${productId}`, {
+    cache: "no-store",
+  })
+  // A malformed id can never resolve to a product - treat it as not found.
+  if (response.status === 404 || response.status === 400) return null
+
+  const body = (await response.json().catch(() => null)) as
+    | { data?: PublicApiProduct; message?: string }
+    | null
+
+  if (!response.ok || !body?.data) {
+    throw new Error(body?.message ?? "Couldn't load this product")
+  }
+
+  return body.data
 }

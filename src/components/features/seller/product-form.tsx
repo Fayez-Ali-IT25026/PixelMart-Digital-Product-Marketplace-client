@@ -25,6 +25,8 @@ export type FormValues = {
   brand: string
   sku: string
   fileType: string
+  fileSizeMb: string
+  tags: string
 }
 
 export type ProductFormPayload = {
@@ -38,6 +40,8 @@ export type ProductFormPayload = {
   brand: string
   sku: string
   fileType?: ProductFileType
+  fileSizeBytes?: number
+  tags?: string[]
 }
 
 type FieldErrors = Partial<Record<keyof FormValues | "images", string>>
@@ -52,6 +56,8 @@ export const defaultFormValues: FormValues = {
   brand: "",
   sku: "",
   fileType: "",
+  fileSizeMb: "",
+  tags: "",
 }
 
 type ProductFormProps = {
@@ -130,6 +136,14 @@ export function ProductForm({
 
     if (images.length === 0) next.images = "Add at least one product image."
 
+    if (values.fileSizeMb) {
+      const size = Number(values.fileSizeMb)
+      if (Number.isNaN(size) || size < 0) next.fileSizeMb = "Enter a size in MB."
+    }
+
+    const tagList = values.tags.split(",").map((tag) => tag.trim()).filter(Boolean)
+    if (tagList.length > 8) next.tags = "Use at most 8 tags."
+
     setErrors(next)
     return Object.keys(next).length === 0
   }
@@ -153,6 +167,13 @@ export function ProductForm({
         fileType: values.fileType
           ? (values.fileType as ProductFileType)
           : undefined,
+        fileSizeBytes: values.fileSizeMb
+          ? Math.round(Number(values.fileSizeMb) * 1024 * 1024)
+          : undefined,
+        tags: values.tags
+          .split(",")
+          .map((tag) => tag.trim())
+          .filter(Boolean),
       }
 
       const ok = await onSubmit(payload)
@@ -235,7 +256,7 @@ export function ProductForm({
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-3">
             <div>
               <Label htmlFor="sku">SKU (optional)</Label>
               <Input
@@ -263,6 +284,39 @@ export function ProductForm({
                 ))}
               </NativeSelect>
             </div>
+
+            <div>
+              <Label htmlFor="fileSizeMb">File size (MB)</Label>
+              <Input
+                id="fileSizeMb"
+                type="number"
+                min="0"
+                step="0.1"
+                inputMode="decimal"
+                value={values.fileSizeMb}
+                onChange={(event) => update("fileSizeMb", event.target.value)}
+                placeholder="e.g. 12.5"
+                aria-invalid={Boolean(errors.fileSizeMb)}
+                className="mt-1.5 h-10 rounded-xl"
+              />
+              <FieldError message={errors.fileSizeMb} />
+            </div>
+          </div>
+
+          <div>
+            <Label htmlFor="tags">Tags (optional)</Label>
+            <Input
+              id="tags"
+              value={values.tags}
+              onChange={(event) => update("tags", event.target.value)}
+              placeholder="audio, wireless, premium"
+              aria-invalid={Boolean(errors.tags)}
+              className="mt-1.5 h-10 rounded-xl"
+            />
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              Comma separated, up to 8 tags.
+            </p>
+            <FieldError message={errors.tags} />
           </div>
         </FormSection>
 

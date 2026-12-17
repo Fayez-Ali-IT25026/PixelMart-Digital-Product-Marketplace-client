@@ -17,6 +17,19 @@ export function formatDate(value?: string | Date | null) {
   })
 }
 
+/** 1572864 -> "1.5 MB"; missing or zero -> an em dash. */
+export function formatFileSize(bytes?: number | null) {
+  if (!bytes || bytes <= 0) return "—"
+  const units = ["B", "KB", "MB", "GB", "TB"]
+  let value = bytes
+  let unit = 0
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024
+    unit += 1
+  }
+  return `${value.toFixed(value >= 10 || unit === 0 ? 0 : 1)} ${units[unit]}`
+}
+
 /** "Ayesha Rahman" -> "AR". Falls back to the PIXELMART initials. */
 export function getInitials(name?: string | null) {
   if (!name) return "PM"

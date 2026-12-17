@@ -59,6 +59,10 @@ function formValuesFromProduct(product: ApiProduct): FormValues {
     brand: product.brand ?? "",
     sku: product.sku ?? "",
     fileType: product.fileType ?? "",
+    fileSizeMb: product.fileSizeBytes
+      ? String(Number((product.fileSizeBytes / (1024 * 1024)).toFixed(1)))
+      : "",
+    tags: (product.tags ?? []).join(", "),
   }
 }
 
