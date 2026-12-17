@@ -5,12 +5,13 @@ import { Suspense, useEffect, useState } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 
-import { ArrowLeft, CreditCard, ShieldAlert, ShoppingBag } from "lucide-react"
+import { ArrowLeft, CreditCard, Loader2, ShieldAlert, ShoppingBag } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { fetchCheckoutQuote } from "@/lib/api/checkout"
+import { toast } from "@/components/ui/toast"
+import { createOrderCheckoutSession, fetchCheckoutQuote } from "@/lib/api/checkout"
 import type { ApiCheckoutQuote } from "@/lib/api/client"
 import { authClient } from "@/lib/auth/auth-client"
 import { cn, formatPrice } from "@/lib/utils"
@@ -28,6 +29,7 @@ function CheckoutContent() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [refreshKey, setRefreshKey] = useState(0)
+  const [creatingSession, setCreatingSession] = useState(false)
 
   useEffect(() => {
     if (isPending || !userId) return
@@ -61,6 +63,35 @@ function CheckoutContent() {
       cancelled = true
     }
   }, [isPending, userId, productId, quantity, refreshKey])
+
+  async function handleCheckout() {
+    // Also guards double clicks while the first request is in flight.
+    if (!quote || creatingSession || !quote.canCheckout || quote.items.length === 0) {
+      return
+    }
+
+    setCreatingSession(true)
+    try {
+      // Only ids and quantities - the backend prices and validates the order.
+      const { checkoutUrl } = await createOrderCheckoutSession(
+        quote.items.map((item) => ({
+          productId: item.productId,
+          quantity: item.quantity,
+        }))
+      )
+
+      // The cart is intentionally NOT cleared here: it is cleared only after
+      // the payment is confirmed by the backend/webhook.
+      window.location.assign(checkoutUrl)
+    } catch (err) {
+      toast.add({
+        title: "Couldn't start checkout",
+        description: err instanceof Error ? err.message : "Please try again.",
+        type: "error",
+      })
+      setCreatingSession(false)
+    }
+  }
 
   return (
     <div className="shell py-10 md:py-14">
@@ -193,16 +224,20 @@ function CheckoutContent() {
 
             <Button
               className="mt-4 w-full rounded-full"
-              disabled
-              title="Payment gateway integration is the next stage"
+              disabled={!quote.canCheckout || creatingSession}
+              onClick={() => void handleCheckout()}
             >
-              <CreditCard className="size-4" />
-              Proceed to payment
+              {creatingSession ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <CreditCard className="size-4" />
+              )}
+              {creatingSession ? "Redirecting to Stripe…" : "Proceed to payment"}
             </Button>
 
             <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-              Payment gateway integration is the next stage. No order has been
-              created and nothing has been charged.
+              You&apos;ll be redirected to Stripe&apos;s secure checkout. Your cart
+              is cleared only after the payment is confirmed.
             </p>
           </aside>
         </div>

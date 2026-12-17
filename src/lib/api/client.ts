@@ -164,6 +164,15 @@ export type ApiCheckoutQuote = ApiCart & {
   canCheckout: boolean
 }
 
+export type ApiOrderStatus = "pending" | "paid" | "cancelled" | "refunded"
+
+/** Minimal payment status returned for the buyer's own order. */
+export type ApiCheckoutStatus = {
+  orderId: string
+  status: ApiOrderStatus
+  paidAt: string | null
+}
+
 export type ApiReview = {
   id: string
   productId: string
