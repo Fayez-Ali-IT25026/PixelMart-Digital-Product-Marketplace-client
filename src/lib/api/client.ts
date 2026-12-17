@@ -69,6 +69,17 @@ export type AdminApiProduct = {
 export type ApiUserRole = "admin" | "seller" | "buyer"
 export type ApiUserStatus = "active" | "blocked"
 
+/** The signed-in user's own profile. */
+export type ApiProfile = {
+  id: string
+  name: string
+  email: string
+  image: string | null
+  phone: string | null
+  bio: string | null
+  role: ApiUserRole
+}
+
 /** Safe user profile returned by the admin API. */
 export type ApiUser = {
   id: string

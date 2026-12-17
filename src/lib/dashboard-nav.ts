@@ -65,6 +65,11 @@ export const dashboardNav: Record<Role, DashboardNavGroup[]> = {
       label: "Account",
       items: [
         {
+          title: "Profile",
+          href: "/dashboard/buyer/profile",
+          icon: CircleUserRound,
+        },
+        {
           title: "Become a seller",
           href: "/dashboard/buyer/become-seller",
           icon: Store,
