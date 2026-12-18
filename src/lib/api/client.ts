@@ -255,6 +255,30 @@ export type ApiSellerOverview = {
   bestSellers: ApiBestSellingProduct[]
 }
 
+export type ApiSellerSaleItem = {
+  orderId: string
+  productId: string
+  productName: string
+  image: string | null
+  purchasedAt: string
+  quantity: number
+  unitPrice: number
+  grossSale: number
+  commission: number
+  netEarnings: number
+}
+
+export type ApiSellerSales = {
+  items: ApiSellerSaleItem[]
+  summary: {
+    grossSales: number
+    commission: number
+    netEarnings: number
+    totalQuantity: number
+  }
+  meta: PaginationMeta
+}
+
 export type ApiReview = {
   id: string
   productId: string
