@@ -28,12 +28,16 @@ const emptyMeta: PaginationMeta = {
 
 export function ExploreProductsView({
   initialCategory = "",
+  initialSearch = "",
 }: {
   initialCategory?: string
+  initialSearch?: string
 }) {
   const [filters, setFilters] = useState<ExploreFilterState>(() => ({
     ...defaultExploreFilters,
     category: initialCategory,
+    // Lets /products?search=... (and a page refresh) keep the keyword.
+    search: initialSearch,
   }))
   const [page, setPage] = useState(1)
   const [limit, setLimit] = useState(DEFAULT_LIMIT)

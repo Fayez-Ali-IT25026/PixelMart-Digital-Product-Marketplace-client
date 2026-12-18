@@ -1,9 +1,11 @@
 "use client"
 
-import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { useState, type FormEvent } from "react"
 
-import { Heart, Menu, Search, ShoppingBag } from "lucide-react"
+import Link from "next/link"
+import { usePathname, useRouter } from "next/navigation"
+
+import { Heart, Menu, Search, ShoppingBag, X } from "lucide-react"
 
 import { SiteLogo } from "@/components/layout/site-logo"
 import { useStore } from "@/components/shared/store-provider"
@@ -29,25 +31,69 @@ const navLinks = [
   { label: "About", href: "/about" },
 ]
 
-function SearchField({ className }: { className?: string }) {
+function SearchField({
+  className,
+  onSearch,
+}: {
+  className?: string
+  onSearch?: () => void
+}) {
+  const router = useRouter()
+  const [value, setValue] = useState("")
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+
+    const keyword = value.trim()
+    // Empty searches are ignored.
+    if (!keyword) return
+
+    onSearch?.()
+    // The Explore page reads ?search= and applies it as a filter.
+    router.push(`/products?search=${encodeURIComponent(keyword)}`)
+  }
+
   return (
-    <label
+    <form
+      role="search"
+      onSubmit={handleSubmit}
       className={cn(
         "flex h-10 items-center gap-2.5 rounded-full border border-border bg-card/70 px-4 text-muted-foreground transition-all focus-within:border-ink/25 focus-within:bg-card focus-within:ring-4 focus-within:ring-ink/5",
         className
       )}
     >
-      <Search className="size-4 shrink-0" />
+      <button
+        type="submit"
+        aria-label="Search products"
+        className="shrink-0 transition-colors hover:text-ink"
+      >
+        <Search className="size-4" />
+      </button>
+
       <Input
         type="search"
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
         aria-label="Search products"
         placeholder="Search products"
         className="h-auto border-0 bg-transparent p-0 text-sm shadow-none focus-visible:ring-0 dark:bg-transparent"
       />
-      <kbd className="hidden rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:block">
-        ⌘K
-      </kbd>
-    </label>
+
+      {value ? (
+        <button
+          type="button"
+          onClick={() => setValue("")}
+          aria-label="Clear search"
+          className="flex size-5 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-muted hover:text-ink"
+        >
+          <X className="size-3.5" />
+        </button>
+      ) : (
+        <kbd className="hidden rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:block">
+          ⌘K
+        </kbd>
+      )}
+    </form>
   )
 }
 
@@ -55,6 +101,7 @@ export function SiteHeader() {
   const pathname = usePathname()
   const { cartCount } = useStore()
   const wishlist = useWishlist()
+  const [menuOpen, setMenuOpen] = useState(false)
 
   return (
     <>
@@ -143,7 +190,7 @@ export function SiteHeader() {
             <AccountMenu />
 
             {/* Mobile navigation */}
-            <Sheet>
+            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <SheetTrigger
                 render={
                   <Button
@@ -165,7 +212,7 @@ export function SiteHeader() {
                   <SiteLogo />
                 </SheetHeader>
                 <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-5 py-6">
-                  <SearchField className="w-full" />
+                  <SearchField className="w-full" onSearch={() => setMenuOpen(false)} />
                   <nav className="flex flex-col" aria-label="Mobile">
                     {navLinks.map((link, index) => (
                       <Link

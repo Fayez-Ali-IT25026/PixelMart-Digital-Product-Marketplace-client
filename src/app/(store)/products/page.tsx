@@ -14,14 +14,18 @@ export const instant = false
 export default async function ProductsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string | string[] }>
+  searchParams: Promise<{ category?: string | string[]; search?: string | string[] }>
 }) {
-  const { category } = await searchParams
+  const { category, search } = await searchParams
   const initialCategory = typeof category === "string" ? category : ""
+  const initialSearch = typeof search === "string" ? search : ""
 
   return (
     <main id="main" className="flex-1">
-      <ExploreProductsView initialCategory={initialCategory} />
+      <ExploreProductsView
+        initialCategory={initialCategory}
+        initialSearch={initialSearch}
+      />
     </main>
   )
 }
