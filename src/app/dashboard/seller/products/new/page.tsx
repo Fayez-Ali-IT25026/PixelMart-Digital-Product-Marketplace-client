@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 
 import { ArrowLeft } from "lucide-react"
 
@@ -11,6 +12,8 @@ import { toast } from "@/components/ui/toast"
 import { cn } from "@/lib/utils"
 
 export default function AddProductPage() {
+  const router = useRouter()
+
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
       <section className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -19,7 +22,7 @@ export default function AddProductPage() {
             Add a new product
           </h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            Fill in the details - save it as a draft and publish when it&apos;s ready.
+            Fill in the details - an admin reviews your product before it goes live.
           </p>
         </div>
         <Link
@@ -65,9 +68,11 @@ export default function AddProductPage() {
 
           toast.add({
             title: "Product created",
-            description: `"${payload.name}" was saved.`,
+            description: `"${payload.name}" was submitted for review.`,
             type: "success",
           })
+          // Back to the list so the new pending product is visible.
+          router.push("/dashboard/seller/products")
           return true
         }}
       />

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 
 import Link from "next/link"
 
-import { Package, Search } from "lucide-react"
+import { Package, Search, X } from "lucide-react"
 
 import {
   AlertDialog,
@@ -43,6 +43,7 @@ import { ApiProduct, authFetch, type ApiProductStatus } from "@/lib/api/client"
 import { categories } from "@/lib/data/categories"
 import { cn, formatDate, formatPrice } from "@/lib/utils"
 import { toast } from "@/components/ui/toast"
+import { useDebouncedValue } from "@/hooks/use-debounced-value"
 
 type StatusFilter = "all" | ApiProductStatus
 
@@ -78,6 +79,10 @@ export default function MyProductsPage() {
   const [error, setError] = useState<string | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<ApiProduct | null>(null)
   const [editing, setEditing] = useState<ApiProduct | null>(null)
+  const [refreshKey, setRefreshKey] = useState(0)
+
+  // One API request per pause in typing, not per keystroke.
+  const debouncedSearch = useDebouncedValue(search, 300)
 
   useEffect(() => {
     let cancelled = false
@@ -87,7 +92,7 @@ export default function MyProductsPage() {
       setError(null)
       try {
         const params = new URLSearchParams()
-        const querySearch = search.trim()
+        const querySearch = debouncedSearch.trim()
         if (querySearch) params.set("search", querySearch)
         if (category) params.set("category", category)
         if (statusFilter !== "all") params.set("status", statusFilter)
@@ -108,8 +113,8 @@ export default function MyProductsPage() {
       } catch (err) {
         if (cancelled) return
         setError(
-          err instanceof Error && err.message === "Session expired"
-            ? "Session expired"
+          err instanceof Error && err.message !== "Failed to load products"
+            ? err.message
             : "Couldn't load products. Please try again."
         )
       } finally {
@@ -121,7 +126,7 @@ export default function MyProductsPage() {
     return () => {
       cancelled = true
     }
-  }, [search, category, statusFilter, page])
+  }, [debouncedSearch, category, statusFilter, page, refreshKey])
 
   async function handleDelete(product: ApiProduct) {
     try {
@@ -146,6 +151,11 @@ export default function MyProductsPage() {
       })
       setProducts((current) => current.filter((item) => item._id !== product._id))
       setTotal((current) => Math.max(0, current - 1))
+
+      // Don't leave the seller on a now-empty last page.
+      if (products.length === 1 && page > 1) {
+        setPage((current) => current - 1)
+      }
     } catch {
       toast.add({
         title: "Couldn't delete product",
@@ -176,12 +186,9 @@ export default function MyProductsPage() {
         return false
       }
 
-      const updated = (data?.data ?? null) as ApiProduct | null
-      if (updated) {
-        setProducts((current) =>
-          current.map((item) => (item._id === updated._id ? updated : item))
-        )
-      }
+      // Editing resubmits the product as pending, so reload instead of
+      // patching the row (it may no longer match the active status filter).
+      setRefreshKey((key) => key + 1)
 
       toast.add({
         title: "Product updated",
@@ -231,8 +238,21 @@ export default function MyProductsPage() {
               setPage(1)
             }}
             placeholder="Search products…"
-            className="h-10 rounded-xl pl-10"
+            className="h-10 rounded-xl pr-10 pl-10"
           />
+          {search ? (
+            <button
+              type="button"
+              onClick={() => {
+                setSearch("")
+                setPage(1)
+              }}
+              aria-label="Clear search"
+              className="absolute top-1/2 right-3 flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-ink"
+            >
+              <X className="size-3.5" />
+            </button>
+          ) : null}
         </div>
         <NativeSelect
           value={category}
