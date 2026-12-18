@@ -146,7 +146,11 @@ export function ProductForm({
 
     if (values.fileUrl.trim()) {
       try {
-        new URL(values.fileUrl.trim())
+        const parsed = new URL(values.fileUrl.trim())
+        // Never allow javascript: or other schemes in a link buyers will open.
+        if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+          next.fileUrl = "Only http(s) links are allowed."
+        }
       } catch {
         next.fileUrl = "Enter a valid URL."
       }
@@ -154,6 +158,9 @@ export function ProductForm({
 
     const tagList = values.tags.split(",").map((tag) => tag.trim()).filter(Boolean)
     if (tagList.length > 8) next.tags = "Use at most 8 tags."
+    else if (tagList.some((tag) => tag.length > 24)) {
+      next.tags = "Each tag must be 24 characters or less."
+    }
 
     setErrors(next)
     return Object.keys(next).length === 0

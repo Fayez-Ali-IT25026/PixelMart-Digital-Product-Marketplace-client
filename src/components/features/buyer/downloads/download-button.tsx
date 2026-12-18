@@ -36,6 +36,11 @@ export function DownloadButton({
     void (async () => {
       try {
         const result = await requestDownload(productId)
+        // Defense in depth: only ever open an http(s) delivery link.
+        if (!/^https?:\/\//i.test(result.fileUrl)) {
+          throw new Error("The download link is invalid.")
+        }
+
         if (target) target.location.href = result.fileUrl
         else window.location.href = result.fileUrl
         onDownloaded?.()

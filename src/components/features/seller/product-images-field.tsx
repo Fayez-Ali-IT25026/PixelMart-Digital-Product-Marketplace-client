@@ -59,6 +59,13 @@ export function ProductImagesField({ images, onChange, error }: ProductImagesFie
     const file = event.target.files?.[0]
     if (!file) return
 
+    // Check before uploading - don't send a file we won't use.
+    if (images.length >= MAX_IMAGES) {
+      toast.add({ title: `You can add up to ${MAX_IMAGES} images`, type: "info" })
+      event.target.value = ""
+      return
+    }
+
     setUploading(true)
     try {
       const body = new FormData()
@@ -80,6 +87,12 @@ export function ProductImagesField({ images, onChange, error }: ProductImagesFie
       }
       onChange([...images, data.url])
       toast.add({ title: "Image uploaded", type: "success" })
+    } catch {
+      toast.add({
+        title: "Upload failed",
+        description: "Could not reach the server. Please try again.",
+        type: "error",
+      })
     } finally {
       setUploading(false)
       event.target.value = ""
@@ -119,7 +132,7 @@ export function ProductImagesField({ images, onChange, error }: ProductImagesFie
             accept="image/*"
             className="sr-only"
             onChange={handleUpload}
-            disabled={uploading}
+            disabled={uploading || images.length >= MAX_IMAGES}
           />
         </label>
         <span className="text-[11px] text-muted-foreground">
