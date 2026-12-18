@@ -231,6 +231,13 @@ export type ApiBuyerOverview = {
   recentDownloads: ApiDownloadItem[]
 }
 
+/** Active category with its approved product count. */
+export type ApiCategory = {
+  name: string
+  slug: string
+  productCount: number
+}
+
 export type ApiSellerOverviewStatistics = {
   totalProducts: number
   approvedProducts: number

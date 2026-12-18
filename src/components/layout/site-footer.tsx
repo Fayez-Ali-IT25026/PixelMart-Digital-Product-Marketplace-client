@@ -14,7 +14,7 @@ const columns: FooterColumn[] = [
     title: "Shop",
     links: [
       { label: "All products", href: "/products" },
-      { label: "Categories", href: "/#categories" },
+      { label: "Categories", href: "/categories" },
       { label: "New arrivals", href: "/products" },
       { label: "Sale", href: "/#sale" },
       { label: "Gift cards", href: "#" },
@@ -33,7 +33,7 @@ const columns: FooterColumn[] = [
   {
     title: "Company",
     links: [
-      { label: "About", href: "/#about" },
+      { label: "About", href: "/about" },
       { label: "Careers", href: "#" },
       { label: "Press", href: "#" },
       { label: "Sustainability", href: "#" },

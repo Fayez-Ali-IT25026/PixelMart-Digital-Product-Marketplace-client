@@ -91,9 +91,16 @@ export function ExploreFilters({ filters, onChange, onReset }: ExploreFiltersPro
           className="w-full [&>select]:h-10 [&>select]:rounded-xl"
         >
           <NativeSelectOption value="">All categories</NativeSelectOption>
-          {categories.map((category) => (
-            <NativeSelectOption key={category.slug} value={category.name}>
-              {category.name}
+          {/* Includes a category preselected from the URL even if it isn't in
+              the local presentation list. */}
+          {[
+            ...new Set([
+              ...categories.map((category) => category.name),
+              ...(filters.category ? [filters.category] : []),
+            ]),
+          ].map((name) => (
+            <NativeSelectOption key={name} value={name}>
+              {name}
             </NativeSelectOption>
           ))}
         </NativeSelect>

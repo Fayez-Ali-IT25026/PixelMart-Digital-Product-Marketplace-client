@@ -26,8 +26,15 @@ const emptyMeta: PaginationMeta = {
   totalPages: 1,
 }
 
-export function ExploreProductsView() {
-  const [filters, setFilters] = useState<ExploreFilterState>(defaultExploreFilters)
+export function ExploreProductsView({
+  initialCategory = "",
+}: {
+  initialCategory?: string
+}) {
+  const [filters, setFilters] = useState<ExploreFilterState>(() => ({
+    ...defaultExploreFilters,
+    category: initialCategory,
+  }))
   const [page, setPage] = useState(1)
   const [limit, setLimit] = useState(DEFAULT_LIMIT)
   const [products, setProducts] = useState<PublicApiProduct[]>([])

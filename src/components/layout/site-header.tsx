@@ -25,8 +25,8 @@ import { cn, formatPrice } from "@/lib/utils"
 const navLinks = [
   { label: "Home", href: "/" },
   { label: "Products", href: "/products" },
-  { label: "Categories", href: "/#categories" },
-  { label: "About", href: "/#about" },
+  { label: "Categories", href: "/categories" },
+  { label: "About", href: "/about" },
 ]
 
 function SearchField({ className }: { className?: string }) {
