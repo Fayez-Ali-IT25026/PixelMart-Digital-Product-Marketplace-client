@@ -42,6 +42,18 @@ export default async function SellerProfilePage({ params }: SellerProfilePagePro
               Member since {formatDate(seller.memberSince)} · {meta.total} approved
               product{meta.total === 1 ? "" : "s"}
             </p>
+
+            {seller.bio ? (
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                {seller.bio}
+              </p>
+            ) : null}
+
+            {seller.contactInfo ? (
+              <p className="mt-1.5 text-xs text-muted-foreground">
+                Contact: <span className="text-ink">{seller.contactInfo}</span>
+              </p>
+            ) : null}
           </div>
         </section>
 

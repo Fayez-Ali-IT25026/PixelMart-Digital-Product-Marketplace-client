@@ -10,6 +10,7 @@ export type UpdateProfileInput = {
   image?: string
   phone?: string
   bio?: string
+  contactInfo?: string
 }
 
 /** GET /profile - the signed-in user's own record. */

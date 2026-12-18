@@ -106,7 +106,6 @@ export const dashboardNav: Record<Role, DashboardNavGroup[]> = {
           title: "Seller Profile",
           href: "/dashboard/seller/profile",
           icon: CircleUserRound,
-          soon: true,
         },
       ],
     },

@@ -79,6 +79,7 @@ export type ApiProfile = {
   image: string | null
   phone: string | null
   bio: string | null
+  contactInfo: string | null
   role: ApiUserRole
 }
 
@@ -129,6 +130,8 @@ export type PublicApiSeller = {
   id: string
   name: string
   image: string | null
+  bio: string | null
+  contactInfo: string | null
   memberSince: string | null
 }
 
