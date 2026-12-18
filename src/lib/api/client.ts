@@ -223,6 +223,38 @@ export type ApiBuyerOverview = {
   recentDownloads: ApiDownloadItem[]
 }
 
+export type ApiSellerOverviewStatistics = {
+  totalProducts: number
+  approvedProducts: number
+  pendingProducts: number
+  rejectedProducts: number
+  totalSales: number
+  estimatedEarnings: number
+  averageProductRating: number
+  commissionRate: number
+}
+
+export type ApiMonthlySalesPoint = {
+  month: string
+  label: string
+  sales: number
+  earnings: number
+}
+
+export type ApiBestSellingProduct = {
+  productId: string
+  name: string
+  image: string | null
+  sold: number
+  revenue: number
+}
+
+export type ApiSellerOverview = {
+  statistics: ApiSellerOverviewStatistics
+  monthlyPerformance: ApiMonthlySalesPoint[]
+  bestSellers: ApiBestSellingProduct[]
+}
+
 export type ApiReview = {
   id: string
   productId: string
