@@ -24,13 +24,18 @@ export function MonthlySalesRevenueChart({
   data,
   className,
 }: MonthlySalesRevenueChartProps) {
+  // Real months with no transactions are all zeros - show an empty state.
+  const empty =
+    data.length === 0 ||
+    data.every((point) => point.sales === 0 && point.revenue === 0)
+
   return (
     <ChartPanel
       title="Monthly sales & revenue"
       description="Order volume and verified revenue, in Taka"
       className={className}
     >
-      {data.length === 0 ? (
+      {empty ? (
         <ChartEmptyState message="Sales and revenue will appear here once order and payment data is available." />
       ) : (
         <div className="h-64 w-full sm:h-72">
@@ -52,7 +57,7 @@ export function MonthlySalesRevenueChart({
                 vertical={false}
               />
               <XAxis
-                dataKey="month"
+                dataKey="label"
                 tickLine={false}
                 axisLine={false}
                 dy={8}

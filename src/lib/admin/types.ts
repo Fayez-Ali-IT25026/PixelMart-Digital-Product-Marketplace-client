@@ -17,18 +17,29 @@ export type AdminStatKey =
 export type AdminStats = Partial<Record<AdminStatKey, number>>
 
 export type MonthlySalesRevenuePoint = {
-  /** Short month label, e.g. "Jan". */
+  /** Stable "YYYY-MM" key. */
   month: string
+  /** Short axis label, e.g. "Jan". */
+  label: string
   sales: number
   revenue: number
 }
 
 export type UserRegistrationPoint = {
   month: string
+  label: string
   users: number
 }
 
 export type CategoryDistributionPoint = {
   category: string
   products: number
+}
+
+/** Response of GET /admin/dashboard/overview. */
+export type ApiAdminOverview = {
+  statistics: AdminStats
+  monthlySalesRevenue: MonthlySalesRevenuePoint[]
+  userRegistrations: UserRegistrationPoint[]
+  categoryDistribution: CategoryDistributionPoint[]
 }

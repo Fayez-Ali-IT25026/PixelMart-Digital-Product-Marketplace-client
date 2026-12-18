@@ -23,13 +23,15 @@ export function UserRegistrationsChart({
   data,
   className,
 }: UserRegistrationsChartProps) {
+  const empty = data.length === 0 || data.every((point) => point.users === 0)
+
   return (
     <ChartPanel
       title="User registrations"
       description="New accounts over time"
       className={className}
     >
-      {data.length === 0 ? (
+      {empty ? (
         <ChartEmptyState message="Registration trends will appear here once user data is available." />
       ) : (
         <div className="h-64 w-full sm:h-72">
@@ -41,7 +43,7 @@ export function UserRegistrationsChart({
                 vertical={false}
               />
               <XAxis
-                dataKey="month"
+                dataKey="label"
                 tickLine={false}
                 axisLine={false}
                 dy={8}
