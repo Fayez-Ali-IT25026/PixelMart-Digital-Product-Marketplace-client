@@ -282,6 +282,29 @@ export type ApiSellerSales = {
   meta: PaginationMeta
 }
 
+/** Review row in the admin moderation table. */
+export type ApiAdminReview = {
+  id: string
+  reviewerId: string
+  reviewerName: string
+  productId: string
+  productName: string
+  rating: number
+  comment: string
+  createdAt: string | null
+  updatedAt: string | null
+  removed: boolean
+  removalReason: string | null
+  removedAt: string | null
+}
+
+export type ApiAdminReviewDetails = ApiAdminReview & {
+  productCategory: string | null
+  productImage: string | null
+  productAvailable: boolean
+  removedByName: string | null
+}
+
 export type ApiAdminOrderItem = {
   productId: string
   name: string

@@ -1,13 +1,9 @@
-import { Star } from "lucide-react"
+import { AdminReviewsView } from "@/components/features/admin/reviews/admin-reviews-view"
 
-import { DashboardPlaceholder } from "@/components/shared/dashboard-placeholder"
+// The admin layout blocks on the session check, so this route has no
+// meaningful instant shell - opt out of instant-navigation validation.
+export const instant = false
 
 export default function AdminReviewsPage() {
-  return (
-    <DashboardPlaceholder
-      title="Reviews"
-      description="Review moderation and reporting will live here once the admin API is connected."
-      icon={Star}
-    />
-  )
+  return <AdminReviewsView />
 }
