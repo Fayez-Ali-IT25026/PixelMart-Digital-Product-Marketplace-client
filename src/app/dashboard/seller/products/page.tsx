@@ -62,6 +62,7 @@ function formValuesFromProduct(product: ApiProduct): FormValues {
     fileSizeMb: product.fileSizeBytes
       ? String(Number((product.fileSizeBytes / (1024 * 1024)).toFixed(1)))
       : "",
+    fileUrl: product.fileUrl ?? "",
     tags: (product.tags ?? []).join(", "),
   }
 }

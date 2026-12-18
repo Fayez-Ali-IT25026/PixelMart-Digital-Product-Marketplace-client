@@ -32,6 +32,7 @@ export type ApiProduct = {
   sku: string | null
   fileType: string | null
   fileSizeBytes: number | null
+  fileUrl: string | null
   tags: string[]
   status: ApiProductStatus
   rejectionReason: string | null
@@ -54,6 +55,7 @@ export type AdminApiProduct = {
   brand: string | null
   sku: string | null
   fileType: string | null
+  fileUrl: string | null
   status: ApiProductStatus
   rejectionReason: string | null
   reviewedAt: string | null
@@ -171,6 +173,54 @@ export type ApiCheckoutStatus = {
   orderId: string
   status: ApiOrderStatus
   paidAt: string | null
+}
+
+export type ApiBuyerOrderItem = {
+  productId: string
+  name: string
+  price: number
+  quantity: number
+  lineTotal: number
+  image: string | null
+}
+
+/** One of the authenticated buyer's own orders. */
+export type ApiBuyerOrder = {
+  id: string
+  status: ApiOrderStatus
+  currency: string
+  subtotal: number
+  discount: number
+  total: number
+  items: ApiBuyerOrderItem[]
+  itemCount: number
+  stripePaymentIntentId: string | null
+  stripeCheckoutSessionId: string | null
+  paidAt: string | null
+  createdAt: string | null
+  updatedAt: string | null
+}
+
+/** A recorded download access in the buyer dashboard. */
+export type ApiDownloadItem = {
+  productId: string
+  name: string
+  image: string | null
+  fileType: string | null
+  fileSizeBytes: number | null
+  lastAccessedAt: string | null
+  downloadCount: number
+}
+
+export type ApiBuyerOverview = {
+  statistics: {
+    totalPurchases: number
+    totalAmountSpent: number
+    downloadableProducts: number
+    totalReviews: number
+  }
+  recentPurchases: ApiBuyerOrder[]
+  recentDownloads: ApiDownloadItem[]
 }
 
 export type ApiReview = {

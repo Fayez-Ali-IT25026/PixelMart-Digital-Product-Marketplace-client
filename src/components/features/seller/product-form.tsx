@@ -26,6 +26,7 @@ export type FormValues = {
   sku: string
   fileType: string
   fileSizeMb: string
+  fileUrl: string
   tags: string
 }
 
@@ -41,6 +42,7 @@ export type ProductFormPayload = {
   sku: string
   fileType?: ProductFileType
   fileSizeBytes?: number
+  fileUrl?: string
   tags?: string[]
 }
 
@@ -57,6 +59,7 @@ export const defaultFormValues: FormValues = {
   sku: "",
   fileType: "",
   fileSizeMb: "",
+  fileUrl: "",
   tags: "",
 }
 
@@ -141,6 +144,14 @@ export function ProductForm({
       if (Number.isNaN(size) || size < 0) next.fileSizeMb = "Enter a size in MB."
     }
 
+    if (values.fileUrl.trim()) {
+      try {
+        new URL(values.fileUrl.trim())
+      } catch {
+        next.fileUrl = "Enter a valid URL."
+      }
+    }
+
     const tagList = values.tags.split(",").map((tag) => tag.trim()).filter(Boolean)
     if (tagList.length > 8) next.tags = "Use at most 8 tags."
 
@@ -170,6 +181,7 @@ export function ProductForm({
         fileSizeBytes: values.fileSizeMb
           ? Math.round(Number(values.fileSizeMb) * 1024 * 1024)
           : undefined,
+        fileUrl: values.fileUrl.trim() || undefined,
         tags: values.tags
           .split(",")
           .map((tag) => tag.trim())
@@ -301,6 +313,22 @@ export function ProductForm({
               />
               <FieldError message={errors.fileSizeMb} />
             </div>
+          </div>
+
+          <div>
+            <Label htmlFor="fileUrl">Download file URL (optional)</Label>
+            <Input
+              id="fileUrl"
+              value={values.fileUrl}
+              onChange={(event) => update("fileUrl", event.target.value)}
+              placeholder="https://storage.example.com/product.zip"
+              aria-invalid={Boolean(errors.fileUrl)}
+              className="mt-1.5 h-10 rounded-xl"
+            />
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              Buyers receive this link only after payment.
+            </p>
+            <FieldError message={errors.fileUrl} />
           </div>
 
           <div>

@@ -1,13 +1,9 @@
-import { LayoutDashboard } from "lucide-react"
+import { BuyerOverviewView } from "@/components/features/buyer/dashboard/buyer-overview-view"
 
-import { DashboardPlaceholder } from "@/components/shared/dashboard-placeholder"
+// The dashboard layout blocks on the session check, so this route has no
+// meaningful instant shell - opt out of instant-navigation validation.
+export const instant = false
 
 export default function BuyerDashboardPage() {
-  return (
-    <DashboardPlaceholder
-      title="Buyer overview"
-      description="Your orders and wishlist will live here. This page is built in the next step."
-      icon={LayoutDashboard}
-    />
-  )
+  return <BuyerOverviewView />
 }
