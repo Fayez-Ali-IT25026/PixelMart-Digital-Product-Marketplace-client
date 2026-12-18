@@ -132,6 +132,16 @@ export const dashboardNav: Record<Role, DashboardNavGroup[]> = {
         { title: "Reviews", href: "/dashboard/admin/reviews", icon: Star },
       ],
     },
+    {
+      label: "Account",
+      items: [
+        {
+          title: "Admin Profile",
+          href: "/dashboard/admin/profile",
+          icon: CircleUserRound,
+        },
+      ],
+    },
   ],
 }
 

@@ -11,6 +11,10 @@ export type UpdateProfileInput = {
   phone?: string
   bio?: string
   contactInfo?: string
+  location?: string
+  gender?: string
+  /** Date-only string (YYYY-MM-DD); an empty string clears it. */
+  dateOfBirth?: string
 }
 
 /** GET /profile - the signed-in user's own record. */

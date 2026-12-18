@@ -80,7 +80,12 @@ export type ApiProfile = {
   phone: string | null
   bio: string | null
   contactInfo: string | null
+  location: string | null
+  gender: string | null
+  dateOfBirth: string | null
   role: ApiUserRole
+  status: ApiUserStatus
+  createdAt: string | null
 }
 
 /** Safe user profile returned by the admin API. */
