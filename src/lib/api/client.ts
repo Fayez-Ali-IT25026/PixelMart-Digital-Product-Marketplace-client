@@ -279,6 +279,28 @@ export type ApiSellerSales = {
   meta: PaginationMeta
 }
 
+export type ApiSellerReviewItem = {
+  id: string
+  customerName: string
+  customerImage: string | null
+  productId: string
+  productName: string
+  productImage: string | null
+  rating: number
+  comment: string
+  createdAt: string | null
+}
+
+export type ApiSellerReviews = {
+  items: ApiSellerReviewItem[]
+  products: Array<{ id: string; name: string }>
+  summary: {
+    averageRating: number
+    totalReviews: number
+  }
+  meta: PaginationMeta
+}
+
 export type ApiReview = {
   id: string
   productId: string

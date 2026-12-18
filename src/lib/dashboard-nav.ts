@@ -96,7 +96,7 @@ export const dashboardNav: Record<Role, DashboardNavGroup[]> = {
       items: [
         { title: "Sales", href: "/dashboard/seller/sales", icon: TrendingUp },
         { title: "Earnings", href: "/dashboard/seller/earnings", icon: Wallet },
-        { title: "Reviews", href: "/dashboard/seller/reviews", icon: Star, soon: true },
+        { title: "Reviews", href: "/dashboard/seller/reviews", icon: Star },
       ],
     },
     {

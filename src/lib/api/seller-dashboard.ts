@@ -1,6 +1,7 @@
 import {
   authFetch,
   type ApiSellerOverview,
+  type ApiSellerReviews,
   type ApiSellerSales,
 } from "@/lib/api/client"
 
@@ -46,6 +47,33 @@ export async function fetchSellerSales(options: {
 
   if (!response.ok || !body?.data) {
     throw new Error(body?.message ?? "Couldn't load your sales")
+  }
+
+  return body.data
+}
+
+/** GET /seller/dashboard/reviews - reviews for this seller's products. */
+export async function fetchSellerReviews(options: {
+  search?: string
+  product?: string
+  rating?: string
+  page?: number
+  limit?: number
+} = {}) {
+  const params = new URLSearchParams()
+  if (options.search?.trim()) params.set("search", options.search.trim())
+  if (options.product) params.set("product", options.product)
+  if (options.rating) params.set("rating", options.rating)
+  params.set("page", String(options.page ?? 1))
+  params.set("limit", String(options.limit ?? 10))
+
+  const response = await authFetch(`/seller/dashboard/reviews?${params.toString()}`)
+  const body = (await response.json().catch(() => null)) as
+    | { data?: ApiSellerReviews; message?: string }
+    | null
+
+  if (!response.ok || !body?.data) {
+    throw new Error(body?.message ?? "Couldn't load your reviews")
   }
 
   return body.data
