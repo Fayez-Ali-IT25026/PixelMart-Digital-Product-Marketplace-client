@@ -282,6 +282,35 @@ export type ApiSellerSales = {
   meta: PaginationMeta
 }
 
+export type ApiAdminOrderItem = {
+  productId: string
+  name: string
+  image: string | null
+  price: number
+  quantity: number
+  lineTotal: number
+}
+
+/** An order as returned by the admin order management API. */
+export type ApiAdminOrder = {
+  id: string
+  userId: string
+  buyerName: string
+  buyerEmail: string
+  items: ApiAdminOrderItem[]
+  itemCount: number
+  subtotal: number
+  discount: number
+  total: number
+  currency: string
+  status: ApiOrderStatus
+  stripeCheckoutSessionId: string | null
+  stripePaymentIntentId: string | null
+  paidAt: string | null
+  createdAt: string | null
+  updatedAt: string | null
+}
+
 /** One Stripe transaction as returned by the admin payments API. */
 export type ApiAdminPayment = {
   transactionId: string

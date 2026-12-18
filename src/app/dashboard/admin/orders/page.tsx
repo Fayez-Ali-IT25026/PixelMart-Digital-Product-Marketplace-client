@@ -1,13 +1,9 @@
-import { Package } from "lucide-react"
+import { AdminOrdersView } from "@/components/features/admin/orders/admin-orders-view"
 
-import { DashboardPlaceholder } from "@/components/shared/dashboard-placeholder"
+// The admin layout blocks on the session check, so this route has no
+// meaningful instant shell - opt out of instant-navigation validation.
+export const instant = false
 
 export default function AdminOrdersPage() {
-  return (
-    <DashboardPlaceholder
-      title="Orders"
-      description="Order monitoring and status handling will live here once the admin API is connected."
-      icon={Package}
-    />
-  )
+  return <AdminOrdersView />
 }
