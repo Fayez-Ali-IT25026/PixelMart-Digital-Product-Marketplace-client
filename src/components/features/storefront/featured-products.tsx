@@ -4,30 +4,33 @@ import { useState } from "react"
 
 import Link from "next/link"
 
-import { ArrowRight } from "lucide-react"
+import { ArrowRight, Package } from "lucide-react"
 
-import { ProductCard } from "@/components/features/storefront/product-card"
+import { ExploreProductCard } from "@/components/features/storefront/explore/explore-product-card"
 import { SectionHeading } from "@/components/shared/section-heading"
-import type { Product } from "@/lib/data/products"
+import type { PublicApiProduct } from "@/lib/api/client"
 import { cn } from "@/lib/utils"
 
-export function FeaturedProducts({ products }: { products: Product[] }) {
+/** Latest approved products from the database. */
+export function FeaturedProducts({ products }: { products: PublicApiProduct[] }) {
   const [active, setActive] = useState("All")
   const filters = ["All", ...new Set(products.map((product) => product.category))]
   const visible =
-    active === "All" ? products : products.filter((product) => product.category === active)
+    active === "All"
+      ? products
+      : products.filter((product) => product.category === active)
 
   return (
     <section id="products" className="shell scroll-mt-24 py-16 md:py-24">
       <SectionHeading
-        eyebrow="The edit"
+        eyebrow="Fresh on the shelf"
         title={
           <>
             Featured{" "}
             <span className="font-display font-normal italic">picks</span>
           </>
         }
-        description="Hand-tested, editor-approved. These are the pieces our team actually keeps on their desks."
+        description="The newest approved listings from our creators."
         action={
           <Link
             href="/products"
@@ -41,31 +44,43 @@ export function FeaturedProducts({ products }: { products: Product[] }) {
         }
       />
 
-      <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Filter products">
-        {filters.map((filter) => (
-          <button
-            key={filter}
-            type="button"
-            aria-pressed={active === filter}
-            onClick={() => setActive(filter)}
-            className={cn(
-              "h-9 rounded-full border border-border bg-card/60 px-4 text-[13px] font-medium text-muted-foreground transition-all hover:border-ink/30 hover:text-ink",
-              active === filter && "border-ink bg-ink text-paper hover:text-paper"
-            )}
-          >
-            {filter}
-          </button>
-        ))}
-      </div>
+      {products.length === 0 ? (
+        <div className="mt-10 flex flex-col items-center gap-2 rounded-3xl border border-dashed border-border px-6 py-14 text-center">
+          <Package className="size-7 text-muted-foreground/60" />
+          <p className="text-sm font-medium text-ink">No approved products yet</p>
+          <p className="max-w-sm text-xs leading-relaxed text-muted-foreground">
+            New listings appear here after an admin approves them.
+          </p>
+        </div>
+      ) : (
+        <>
+          <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Filter products">
+            {filters.map((filter) => (
+              <button
+                key={filter}
+                type="button"
+                aria-pressed={active === filter}
+                onClick={() => setActive(filter)}
+                className={cn(
+                  "h-9 rounded-full border border-border bg-card/60 px-4 text-[13px] font-medium text-muted-foreground transition-all hover:border-ink/30 hover:text-ink",
+                  active === filter && "border-ink bg-ink text-paper hover:text-paper"
+                )}
+              >
+                {filter}
+              </button>
+            ))}
+          </div>
 
-      <div
-        key={active}
-        className="mt-8 grid animate-fade-up gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 motion-reduce:animate-none"
-      >
-        {visible.map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
-      </div>
+          <div
+            key={active}
+            className="mt-8 grid animate-fade-up gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 motion-reduce:animate-none"
+          >
+            {visible.map((product) => (
+              <ExploreProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </>
+      )}
     </section>
   )
 }

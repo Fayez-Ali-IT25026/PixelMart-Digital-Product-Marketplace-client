@@ -4,6 +4,8 @@ import { ArrowRight, ArrowUpRight, Headphones, Truck } from "lucide-react"
 
 import { StarRating } from "@/components/shared/star-rating"
 import { buttonVariants } from "@/components/ui/button"
+import type { ApiHomeStatistics } from "@/lib/api/home"
+import type { PublicApiProduct } from "@/lib/api/client"
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/data/products"
 import { cn, formatPrice } from "@/lib/utils"
 
@@ -72,7 +74,13 @@ function HeadphonesIllustration({ className }: { className?: string }) {
   )
 }
 
-export function Hero() {
+export function Hero({
+  statistics,
+  featured,
+}: {
+  statistics: ApiHomeStatistics | null
+  featured: PublicApiProduct | null
+}) {
   return (
     <section className="relative overflow-hidden">
       {/* Ambient background */}
@@ -134,14 +142,20 @@ export function Hero() {
           <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
             <div>
               <div className="flex items-center gap-2">
-                <StarRating rating={4.9} size="md" />
-                <span className="text-sm font-semibold text-ink">4.9</span>
+                <StarRating rating={statistics?.averageRating ?? 0} size="md" />
+                <span className="text-sm font-semibold text-ink">
+                  {statistics ? statistics.averageRating.toFixed(1) : "…"}
+                </span>
               </div>
-              <p className="mt-1.5 text-xs text-muted-foreground">from 12,400+ reviews</p>
+              <p className="mt-1.5 text-xs text-muted-foreground">
+                {statistics ? `from ${statistics.reviews} reviews` : "loading reviews…"}
+              </p>
             </div>
             <div className="hidden h-9 w-px bg-border sm:block" />
             <div>
-              <p className="text-sm font-semibold text-ink">200+ brands</p>
+              <p className="text-sm font-semibold text-ink">
+                {statistics ? `${statistics.sellers} creators` : "…"}
+              </p>
               <p className="mt-1.5 text-xs text-muted-foreground">curated by our editors</p>
             </div>
             <div className="hidden h-9 w-px bg-border sm:block" />
@@ -183,25 +197,42 @@ export function Hero() {
 
             {/* Floating: rating */}
             <div className="animate-float-slow absolute top-6 right-4 rounded-full bg-ink/90 px-3.5 py-2 text-[11px] font-medium text-paper backdrop-blur-md motion-reduce:animate-none sm:right-6">
-              <span className="text-volt">★</span> Editor&apos;s pick · 4.9
+              <span className="text-volt">★</span> Editor&apos;s pick
+              {statistics ? ` · ${statistics.averageRating.toFixed(1)}` : ""}
             </div>
 
             {/* Floating: mini product card */}
-            <div className="absolute right-4 bottom-5 left-4 flex items-center gap-3 rounded-2xl bg-white/85 p-3 shadow-xl shadow-ink/10 backdrop-blur-md sm:right-auto sm:bottom-6 sm:left-6 sm:w-72">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#efdcc0]">
-                <Headphones className="size-5 text-ink" strokeWidth={1.5} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-semibold text-ink">Aurora Max</p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">Wireless headphones</p>
-              </div>
-              <div className="text-right">
-                <p className="text-sm font-semibold text-ink">{formatPrice(29900)}</p>
-                <p className="text-[10px] text-muted-foreground line-through">
-                  {formatPrice(34900)}
-                </p>
-              </div>
-            </div>
+            {featured ? (
+              <Link
+                href={`/products/${featured.id}`}
+                className="absolute right-4 bottom-5 left-4 flex items-center gap-3 rounded-2xl bg-white/85 p-3 shadow-xl shadow-ink/10 backdrop-blur-md transition-colors hover:bg-white sm:right-auto sm:bottom-6 sm:left-6 sm:w-72"
+              >
+                <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#efdcc0]">
+                  {featured.images[0] ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- arbitrary seller image URL
+                    <img src={featured.images[0]} alt="" className="size-full object-cover" />
+                  ) : (
+                    <Headphones className="size-5 text-ink" strokeWidth={1.5} />
+                  )}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-semibold text-ink">{featured.name}</p>
+                  <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                    {featured.category}
+                  </p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <p className="text-sm font-semibold text-ink">
+                    {formatPrice(featured.discountPrice ?? featured.price)}
+                  </p>
+                  {featured.discountPrice ? (
+                    <p className="text-[10px] text-muted-foreground line-through">
+                      {formatPrice(featured.price)}
+                    </p>
+                  ) : null}
+                </div>
+              </Link>
+            ) : null}
           </div>
         </div>
       </div>
