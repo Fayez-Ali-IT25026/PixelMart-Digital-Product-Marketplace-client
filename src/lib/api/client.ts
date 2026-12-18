@@ -282,6 +282,35 @@ export type ApiSellerSales = {
   meta: PaginationMeta
 }
 
+/** One Stripe transaction as returned by the admin payments API. */
+export type ApiAdminPayment = {
+  transactionId: string
+  paymentIntentId: string | null
+  checkoutSessionId: string | null
+  orderId: string
+  buyerName: string
+  buyerEmail: string
+  gateway: string
+  amount: number
+  currency: string
+  status: ApiOrderStatus
+  validatedAt: string | null
+  createdAt: string | null
+}
+
+export type ApiAdminPaymentDetails = ApiAdminPayment & {
+  items: Array<{
+    productId: string
+    name: string
+    price: number
+    quantity: number
+    lineTotal: number
+  }>
+  subtotal: number
+  discount: number
+  total: number
+}
+
 export type ApiSellerReviewItem = {
   id: string
   customerName: string

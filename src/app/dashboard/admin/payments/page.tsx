@@ -1,13 +1,9 @@
-import { Wallet } from "lucide-react"
+import { AdminPaymentsView } from "@/components/features/admin/payments/admin-payments-view"
 
-import { DashboardPlaceholder } from "@/components/shared/dashboard-placeholder"
+// The admin layout blocks on the session check, so this route has no
+// meaningful instant shell - opt out of instant-navigation validation.
+export const instant = false
 
 export default function AdminPaymentsPage() {
-  return (
-    <DashboardPlaceholder
-      title="Payments"
-      description="Payment records, payouts and reconciliation will live here once the admin API is connected."
-      icon={Wallet}
-    />
-  )
+  return <AdminPaymentsView />
 }
