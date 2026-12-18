@@ -21,11 +21,21 @@ export async function fetchSellerOverview() {
 /** GET /seller/dashboard/sales - paid order items for this seller. */
 export async function fetchSellerSales(options: {
   search?: string
+  /** Date-only strings from <input type="date">. */
+  from?: string
+  to?: string
   page?: number
   limit?: number
 } = {}) {
   const params = new URLSearchParams()
   if (options.search?.trim()) params.set("search", options.search.trim())
+  // Local day boundaries, converted to instants for the backend.
+  if (options.from) {
+    params.set("from", new Date(`${options.from}T00:00:00`).toISOString())
+  }
+  if (options.to) {
+    params.set("to", new Date(`${options.to}T23:59:59.999`).toISOString())
+  }
   params.set("page", String(options.page ?? 1))
   params.set("limit", String(options.limit ?? 10))
 

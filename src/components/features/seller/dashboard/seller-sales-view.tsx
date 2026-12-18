@@ -5,6 +5,7 @@ import { useEffect, useState } from "react"
 import {
   Package,
   Percent,
+  RotateCcw,
   Search,
   ShieldAlert,
   TrendingUp,
@@ -15,6 +16,7 @@ import {
 import { StatCard } from "@/components/shared/stat-card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   Table,
@@ -38,8 +40,17 @@ const emptyMeta: PaginationMeta = {
   totalPages: 1,
 }
 
-export function SellerSalesView() {
+type SellerSalesViewProps = {
+  /** "earnings" adds date filters and payout-focused labels. */
+  mode?: "sales" | "earnings"
+}
+
+export function SellerSalesView({ mode = "sales" }: SellerSalesViewProps = {}) {
+  const isEarnings = mode === "earnings"
+
   const [search, setSearch] = useState("")
+  const [from, setFrom] = useState("")
+  const [to, setTo] = useState("")
   const [page, setPage] = useState(1)
   const [data, setData] = useState<ApiSellerSales | null>(null)
   const [loading, setLoading] = useState(true)
@@ -57,6 +68,8 @@ export function SellerSalesView() {
       try {
         const result = await fetchSellerSales({
           search: debouncedSearch,
+          from,
+          to,
           page,
           limit: PAGE_LIMIT,
         })
@@ -85,7 +98,7 @@ export function SellerSalesView() {
     return () => {
       cancelled = true
     }
-  }, [debouncedSearch, page, refreshKey])
+  }, [debouncedSearch, from, to, page, refreshKey])
 
   const summary = data?.summary
   const items = data?.items ?? []
@@ -101,10 +114,12 @@ export function SellerSalesView() {
     <div className="flex flex-col gap-4 sm:gap-5">
       <div>
         <h1 className="font-heading text-2xl font-semibold tracking-[-0.03em] text-ink sm:text-3xl">
-          Sales
+          {isEarnings ? "Earnings" : "Sales"}
         </h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
-          Every paid order item from your products, with the 10% platform commission.
+          {isEarnings
+            ? "Your payout after the 10% platform commission on every paid sale."
+            : "Every paid order item from your products, with the 10% platform commission."}
         </p>
       </div>
 
@@ -125,21 +140,21 @@ export function SellerSalesView() {
 
       <section aria-label="Sales totals" className="grid gap-3 sm:grid-cols-3 sm:gap-4">
         <StatCard
-          label="Gross Sales"
+          label={isEarnings ? "Total Gross Sales" : "Gross Sales"}
           value={summaryValue(summary?.grossSales)}
           icon={TrendingUp}
           accent="brand"
           hint="All paid items"
         />
         <StatCard
-          label="Platform Commission"
+          label={isEarnings ? "Platform Commission (10%)" : "Platform Commission"}
           value={summaryValue(summary?.commission)}
           icon={Percent}
           accent="warning"
           hint="10% of gross sales"
         />
         <StatCard
-          label="Net Earnings"
+          label={isEarnings ? "Estimated Net Earnings (90%)" : "Net Earnings"}
           value={summaryValue(summary?.netEarnings)}
           icon={Wallet}
           accent="positive"
@@ -174,6 +189,60 @@ export function SellerSalesView() {
             </button>
           ) : null}
         </div>
+
+        {isEarnings ? (
+          <div className="mt-3 flex flex-wrap items-end gap-3">
+            <div>
+              <Label htmlFor="sales-from" className="text-xs">
+                From
+              </Label>
+              <Input
+                id="sales-from"
+                type="date"
+                value={from}
+                max={to || undefined}
+                onChange={(event) => {
+                  setFrom(event.target.value)
+                  setPage(1)
+                }}
+                className="mt-1 h-10 rounded-xl"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="sales-to" className="text-xs">
+                To
+              </Label>
+              <Input
+                id="sales-to"
+                type="date"
+                value={to}
+                min={from || undefined}
+                onChange={(event) => {
+                  setTo(event.target.value)
+                  setPage(1)
+                }}
+                className="mt-1 h-10 rounded-xl"
+              />
+            </div>
+
+            {from || to ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="rounded-full text-muted-foreground"
+                onClick={() => {
+                  setFrom("")
+                  setTo("")
+                  setPage(1)
+                }}
+              >
+                <RotateCcw className="size-3.5" />
+                Clear dates
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
       </section>
 
       {loading ? (
@@ -187,8 +256,8 @@ export function SellerSalesView() {
           <Package className="size-7 text-muted-foreground/60" />
           <p className="text-sm font-medium text-ink">No sales found</p>
           <p className="max-w-sm text-xs leading-relaxed text-muted-foreground">
-            {search.trim()
-              ? "No sales match your search. Try another product name or order ID."
+            {search.trim() || from || to
+              ? "No sales match your filters. Try another product name, order ID or date range."
               : "Paid orders for your products will appear here."}
           </p>
         </div>
