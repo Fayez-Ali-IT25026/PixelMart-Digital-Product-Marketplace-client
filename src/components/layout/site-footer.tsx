@@ -27,13 +27,14 @@ const columns: FooterColumn[] = [
       { label: "Shipping & delivery", href: "#" },
       { label: "Returns", href: "#" },
       { label: "Track your order", href: "#" },
-      { label: "Contact us", href: "#" },
+      { label: "Contact us", href: "/contact" },
     ],
   },
   {
     title: "Company",
     links: [
       { label: "About", href: "/about" },
+      { label: "Become a seller", href: "/become-seller" },
       { label: "Careers", href: "#" },
       { label: "Press", href: "#" },
       { label: "Sustainability", href: "#" },
@@ -156,10 +157,10 @@ export function SiteFooter() {
             ))}
           </div>
           <div className="flex gap-5">
-            <Link href="#" className="transition-colors hover:text-paper">
+            <Link href="/privacy" className="transition-colors hover:text-paper">
               Privacy
             </Link>
-            <Link href="#" className="transition-colors hover:text-paper">
+            <Link href="/terms" className="transition-colors hover:text-paper">
               Terms
             </Link>
             <Link href="#" className="transition-colors hover:text-paper">

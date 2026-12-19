@@ -7,6 +7,7 @@ import Link from "next/link"
 import { ArrowRight, Package } from "lucide-react"
 
 import { ExploreProductCard } from "@/components/features/storefront/explore/explore-product-card"
+import { MotionReveal } from "@/components/shared/motion-reveal"
 import { SectionHeading } from "@/components/shared/section-heading"
 import type { PublicApiProduct } from "@/lib/api/client"
 import { cn } from "@/lib/utils"
@@ -71,14 +72,14 @@ export function FeaturedProducts({ products }: { products: PublicApiProduct[] })
             ))}
           </div>
 
-          <div
+          <MotionReveal
             key={active}
-            className="mt-8 grid animate-fade-up gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 motion-reduce:animate-none"
+            className="mt-8 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3"
           >
             {visible.map((product) => (
               <ExploreProductCard key={product.id} product={product} />
             ))}
-          </div>
+          </MotionReveal>
         </>
       )}
     </section>

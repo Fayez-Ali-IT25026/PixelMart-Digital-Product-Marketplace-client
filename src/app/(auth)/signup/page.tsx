@@ -11,8 +11,6 @@ import {
   Link2,
   Loader2,
   Mail,
-  ShoppingBag,
-  Store,
   Upload,
   UserRound,
 } from "lucide-react"
@@ -25,7 +23,6 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { toast } from "@/components/ui/toast"
 import { authClient } from "@/lib/auth/auth-client"
-import { dashboardPathForRole, PUBLIC_ROLES, type PublicRole } from "@/lib/auth/roles"
 import { cn } from "@/lib/utils"
 import { isValidEmail, isValidImageUrl, passwordIssues } from "@/lib/validation"
 
@@ -47,25 +44,9 @@ const emptyForm: Fields = {
   confirmPassword: "",
 }
 
-const roleOptions = [
-  {
-    value: "buyer",
-    label: "Buyer",
-    caption: "Shop the best of PIXELMART",
-    icon: ShoppingBag,
-  },
-  {
-    value: "seller",
-    label: "Seller",
-    caption: "Sell your products to thousands",
-    icon: Store,
-  },
-] as const
-
 export default function SignUpPage() {
   const router = useRouter()
   const [form, setForm] = useState<Fields>(emptyForm)
-  const [role, setRole] = useState<PublicRole>("buyer")
   const [errors, setErrors] = useState<FieldErrors>({})
   const [submitting, setSubmitting] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -154,29 +135,11 @@ export default function SignUpPage() {
       return
     }
 
-    // Every new account starts as Buyer. Sellers are promoted by a
-    // server-validated one-time request (admin is never possible here).
-    let finalRole = "buyer"
-    if (role === "seller") {
-      const response = await fetch("/api/account/role", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ role }),
-      })
-      if (response.ok) {
-        finalRole = "seller"
-      } else {
-        const data = await response.json().catch(() => null)
-        toast.add({
-          title: "Seller role not saved",
-          description: data?.error ?? "Your account was created as a Buyer.",
-          type: "error",
-        })
-      }
-    }
+    // Every new account starts as Buyer. The Seller role is only granted
+    // after an Admin approves a seller application.
     setSubmitting(false)
 
-    // Refresh the navbar session so it reflects the final role.
+    // Refresh the navbar session so it reflects the new account.
     authClient.$store.notify("$sessionSignal")
 
     toast.add({
@@ -184,7 +147,7 @@ export default function SignUpPage() {
       description: "Your account is ready.",
       type: "success",
     })
-    router.push(dashboardPathForRole(finalRole))
+    router.push("/dashboard/buyer")
   }
 
   return (
@@ -197,7 +160,7 @@ export default function SignUpPage() {
           Join <span className="font-display font-normal italic">PIXELMART</span>
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Buyer or seller &mdash; it takes less than a minute.
+          It takes less than a minute. You can apply to sell later.
         </p>
       </div>
 
@@ -321,53 +284,6 @@ export default function SignUpPage() {
             className="mt-1.5"
           />
           <FieldError message={errors.confirmPassword} />
-        </div>
-
-        {/* Role */}
-        <div>
-          <Label>I&apos;m joining as</Label>
-          <div className="mt-1.5 grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="Account type">
-            {roleOptions.map((option) => {
-              const selected = role === option.value
-              const Icon = option.icon
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => setRole(option.value)}
-                  className={cn(
-                    "flex flex-col items-start gap-2 rounded-2xl border p-3.5 text-left transition-all duration-200",
-                    selected
-                      ? "border-ink bg-ink text-paper shadow-md"
-                      : "border-border bg-background hover:border-ink/30 hover:bg-muted/50"
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "flex size-8 items-center justify-center rounded-xl",
-                      selected ? "bg-paper/15" : "bg-muted"
-                    )}
-                  >
-                    <Icon className="size-4" />
-                  </span>
-                  <span className="text-sm font-medium">{option.label}</span>
-                  <span
-                    className={cn(
-                      "text-[11px] leading-snug",
-                      selected ? "text-paper/60" : "text-muted-foreground"
-                    )}
-                  >
-                    {option.caption}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-          <p className="mt-2 text-[11px] text-muted-foreground">
-            {PUBLIC_ROLES.includes(role) ? "You can switch roles later from your account." : null}
-          </p>
         </div>
 
         <Button

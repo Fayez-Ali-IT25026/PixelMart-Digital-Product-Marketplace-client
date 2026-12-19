@@ -39,7 +39,8 @@ export const auth = betterAuth({
         required: false,
         defaultValue: "buyer",
         // Clients can never send a role. It is only assigned on the server:
-        // "buyer" by default, "seller" through the role-selection route.
+        // "buyer" by default, "seller" only after an Admin approves a seller
+        // application.
         input: false,
       },
       // Account status is managed by admins through the Express API.

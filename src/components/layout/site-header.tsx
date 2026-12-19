@@ -29,6 +29,7 @@ const navLinks = [
   { label: "Products", href: "/products" },
   { label: "Categories", href: "/categories" },
   { label: "About", href: "/about" },
+  { label: "Become a Seller", href: "/become-seller" },
 ]
 
 function SearchField({
