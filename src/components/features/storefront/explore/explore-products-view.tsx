@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 
 import { PackageSearch, RotateCcw, ShieldAlert } from "lucide-react"
 
+import { AiRecommendationsPanel } from "@/components/features/storefront/ai-recommendations/ai-recommendations-panel"
 import {
   ExploreFilters,
   defaultExploreFilters,
@@ -121,6 +122,8 @@ export function ExploreProductsView({
       </header>
 
       <div className="mt-8 flex flex-col gap-6">
+        <AiRecommendationsPanel />
+
         <ExploreFilters
           filters={filters}
           onChange={updateFilters}
