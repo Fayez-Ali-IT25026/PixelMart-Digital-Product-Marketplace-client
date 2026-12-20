@@ -61,11 +61,6 @@ function formValuesFromProduct(product: ApiProduct): FormValues {
     stock: String(product.stock),
     brand: product.brand ?? "",
     sku: product.sku ?? "",
-    fileType: product.fileType ?? "",
-    fileSizeMb: product.fileSizeBytes
-      ? String(Number((product.fileSizeBytes / (1024 * 1024)).toFixed(1)))
-      : "",
-    fileUrl: product.fileUrl ?? "",
     tags: (product.tags ?? []).join(", "),
   }
 }
@@ -167,7 +162,10 @@ export default function MyProductsPage() {
     }
   }
 
-  async function handleEditSubmit(payload: ProductFormPayload): Promise<boolean> {
+  async function handleEditSubmit(
+    payload: ProductFormPayload,
+    file: File | null
+  ): Promise<boolean> {
     if (!editing) return false
 
     try {
@@ -186,6 +184,29 @@ export default function MyProductsPage() {
           type: "error",
         })
         return false
+      }
+
+      if (file) {
+        const body = new FormData()
+        body.append("file", file)
+
+        const uploadResponse = await authFetch(`/products/${editing._id}/file`, {
+          method: "POST",
+          body,
+        })
+
+        if (!uploadResponse.ok) {
+          const uploadData = await uploadResponse.json().catch(() => null)
+          toast.add({
+            title: "Changes saved, but the file upload failed",
+            description:
+              uploadData?.message ?? "Open the product again to retry the upload.",
+            type: "error",
+          })
+          setEditing(null)
+          setRefreshKey((key) => key + 1)
+          return false
+        }
       }
 
       // Editing resubmits the product as pending, so reload instead of
@@ -457,6 +478,14 @@ export default function MyProductsPage() {
                 compact
                 initialValues={formValuesFromProduct(editing)}
                 initialImages={editing.images ?? []}
+                initialFile={
+                  editing.fileName || editing.fileSizeBytes
+                    ? {
+                        name: editing.fileName ?? "Existing file",
+                        sizeBytes: editing.fileSizeBytes,
+                      }
+                    : null
+                }
                 onSubmit={handleEditSubmit}
               />
             </>

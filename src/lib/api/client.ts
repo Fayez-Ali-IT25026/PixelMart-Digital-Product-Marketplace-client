@@ -34,6 +34,7 @@ export type ApiProduct = {
   fileType: string | null
   fileSizeBytes: number | null
   fileUrl: string | null
+  fileName: string | null
   tags: string[]
   ratingAverage: number
   ratingCount: number

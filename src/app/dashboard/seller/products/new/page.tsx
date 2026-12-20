@@ -37,7 +37,7 @@ export default function AddProductPage() {
       <ProductForm
         initialValues={defaultFormValues}
         initialImages={[]}
-        onSubmit={async (payload) => {
+        onSubmit={async (payload, file) => {
           let response: Response
           try {
             response = await authFetch("/products", {
@@ -64,6 +64,33 @@ export default function AddProductPage() {
               type: "error",
             })
             return false
+          }
+
+          const productId = data?.data?._id as string | undefined
+
+          // The private file is uploaded only after the product exists, so the
+          // backend can verify ownership before storing anything.
+          if (file && productId) {
+            const body = new FormData()
+            body.append("file", file)
+
+            const uploadResponse = await authFetch(`/products/${productId}/file`, {
+              method: "POST",
+              body,
+            })
+
+            if (!uploadResponse.ok) {
+              const uploadData = await uploadResponse.json().catch(() => null)
+              toast.add({
+                title: "Product created, but the file upload failed",
+                description:
+                  uploadData?.message ??
+                  "Open the product from My Products to upload the file again.",
+                type: "error",
+              })
+              router.push("/dashboard/seller/products")
+              return false
+            }
           }
 
           toast.add({

@@ -1,20 +1,29 @@
 "use client"
 
-import { useEffect, useState, type FormEvent, type ReactNode } from "react"
+import {
+  useEffect,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+  type ReactNode,
+} from "react"
 
-import { Loader2, PackagePlus } from "lucide-react"
+import { Loader2, PackagePlus, Upload, X } from "lucide-react"
 
 import { ProductImagesField } from "@/components/features/seller/product-images-field"
 import { FieldError } from "@/components/shared/field-error"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Textarea } from "@/components/ui/textarea"
 import type { ApiCategory } from "@/lib/api/client"
 import { fetchPublicCategories } from "@/lib/api/public-categories"
-import { PRODUCT_FILE_TYPES, type ProductFileType } from "@/lib/constants/product"
-import { cn } from "@/lib/utils"
+import {
+  MAX_PRODUCT_FILE_BYTES,
+  PRODUCT_FILE_EXTENSIONS,
+} from "@/lib/constants/product"
+import { cn, formatFileSize } from "@/lib/utils"
 
 export type FormValues = {
   name: string
@@ -26,9 +35,6 @@ export type FormValues = {
   stock: string
   brand: string
   sku: string
-  fileType: string
-  fileSizeMb: string
-  fileUrl: string
   tags: string
 }
 
@@ -43,13 +49,12 @@ export type ProductFormPayload = {
   images: string[]
   brand: string
   sku: string
-  fileType?: ProductFileType
-  fileSizeBytes?: number
-  fileUrl?: string
   tags?: string[]
 }
 
-type FieldErrors = Partial<Record<keyof FormValues | "images", string>>
+type FieldErrors = Partial<
+  Record<keyof FormValues | "images" | "file", string>
+>
 
 export const defaultFormValues: FormValues = {
   name: "",
@@ -61,16 +66,16 @@ export const defaultFormValues: FormValues = {
   stock: "1",
   brand: "",
   sku: "",
-  fileType: "",
-  fileSizeMb: "",
-  fileUrl: "",
   tags: "",
 }
 
 type ProductFormProps = {
   initialValues: FormValues
   initialImages: string[]
-  onSubmit: (payload: ProductFormPayload) => Promise<boolean> | boolean
+  /** Existing private file shown in the form (edit mode). */
+  initialFile?: { name: string; sizeBytes: number | null } | null
+  /** The selected file is uploaded separately - it is never part of the JSON payload. */
+  onSubmit: (payload: ProductFormPayload, file: File | null) => Promise<boolean> | boolean
   /** Single-column layout for narrow hosts such as dialogs. */
   compact?: boolean
 }
@@ -100,6 +105,7 @@ function FormSection({
 export function ProductForm({
   initialValues,
   initialImages,
+  initialFile = null,
   onSubmit,
   compact = false,
 }: ProductFormProps) {
@@ -107,6 +113,7 @@ export function ProductForm({
   const [images, setImages] = useState<string[]>(initialImages)
   const [errors, setErrors] = useState<FieldErrors>({})
   const [submitting, setSubmitting] = useState(false)
+  const [file, setFile] = useState<File | null>(null)
 
   // Categories come from the backend (active categories with approved products).
   const [categoryOptions, setCategoryOptions] = useState<ApiCategory[]>([])
@@ -140,6 +147,25 @@ export function ProductForm({
   function update<K extends keyof FormValues>(field: K, value: FormValues[K]) {
     setValues((current) => ({ ...current, [field]: value }))
     setErrors((current) => ({ ...current, [field]: undefined }))
+  }
+
+  function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const selected = event.target.files?.[0] ?? null
+    event.target.value = ""
+    if (!selected) return
+
+    const extension = (selected.name.split(".").pop() ?? "").toLowerCase()
+    if (!PRODUCT_FILE_EXTENSIONS.includes(extension)) {
+      setErrors((current) => ({ ...current, file: "Unsupported file type." }))
+      return
+    }
+    if (selected.size > MAX_PRODUCT_FILE_BYTES) {
+      setErrors((current) => ({ ...current, file: "File is too large (max 50 MB)." }))
+      return
+    }
+
+    setErrors((current) => ({ ...current, file: undefined }))
+    setFile(selected)
   }
 
   function validate() {
@@ -177,23 +203,6 @@ export function ProductForm({
 
     if (images.length === 0) next.images = "Add at least one product image."
 
-    if (values.fileSizeMb) {
-      const size = Number(values.fileSizeMb)
-      if (Number.isNaN(size) || size < 0) next.fileSizeMb = "Enter a size in MB."
-    }
-
-    if (values.fileUrl.trim()) {
-      try {
-        const parsed = new URL(values.fileUrl.trim())
-        // Never allow javascript: or other schemes in a link buyers will open.
-        if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-          next.fileUrl = "Only http(s) links are allowed."
-        }
-      } catch {
-        next.fileUrl = "Enter a valid URL."
-      }
-    }
-
     const tagList = values.tags.split(",").map((tag) => tag.trim()).filter(Boolean)
     if (tagList.length > 8) next.tags = "Use at most 8 tags."
     else if (tagList.some((tag) => tag.length > 24)) {
@@ -221,25 +230,19 @@ export function ProductForm({
         images,
         brand: values.brand.trim(),
         sku: values.sku.trim(),
-        fileType: values.fileType
-          ? (values.fileType as ProductFileType)
-          : undefined,
-        fileSizeBytes: values.fileSizeMb
-          ? Math.round(Number(values.fileSizeMb) * 1024 * 1024)
-          : undefined,
-        fileUrl: values.fileUrl.trim() || undefined,
         tags: values.tags
           .split(",")
           .map((tag) => tag.trim())
           .filter(Boolean),
       }
 
-      const ok = await onSubmit(payload)
+      const ok = await onSubmit(payload, file)
 
       // Let the parent reset the form after a successful create/update.
       if (ok) {
         setValues(initialValues)
         setImages(initialImages)
+        setFile(null)
         setErrors({})
       }
     } finally {
@@ -340,67 +343,66 @@ export function ProductForm({
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div>
-              <Label htmlFor="sku">SKU (optional)</Label>
-              <Input
-                id="sku"
-                value={values.sku}
-                onChange={(event) => update("sku", event.target.value)}
-                placeholder="PM-AUR-001"
-                className="mt-1.5 h-10 rounded-xl"
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="fileType">File type (optional)</Label>
-              <NativeSelect
-                id="fileType"
-                value={values.fileType}
-                onChange={(event) => update("fileType", event.target.value)}
-                className="mt-1.5 w-full [&>select]:h-10 [&>select]:rounded-xl"
-              >
-                <NativeSelectOption value="">Not specified</NativeSelectOption>
-                {PRODUCT_FILE_TYPES.map((type) => (
-                  <NativeSelectOption key={type} value={type}>
-                    {type}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
-            </div>
-
-            <div>
-              <Label htmlFor="fileSizeMb">File size (MB)</Label>
-              <Input
-                id="fileSizeMb"
-                type="number"
-                min="0"
-                step="0.1"
-                inputMode="decimal"
-                value={values.fileSizeMb}
-                onChange={(event) => update("fileSizeMb", event.target.value)}
-                placeholder="e.g. 12.5"
-                aria-invalid={Boolean(errors.fileSizeMb)}
-                className="mt-1.5 h-10 rounded-xl"
-              />
-              <FieldError message={errors.fileSizeMb} />
-            </div>
+          <div>
+            <Label htmlFor="sku">SKU (optional)</Label>
+            <Input
+              id="sku"
+              value={values.sku}
+              onChange={(event) => update("sku", event.target.value)}
+              placeholder="PM-AUR-001"
+              className="mt-1.5 h-10 rounded-xl sm:max-w-xs"
+            />
           </div>
 
           <div>
-            <Label htmlFor="fileUrl">Download file URL (optional)</Label>
-            <Input
-              id="fileUrl"
-              value={values.fileUrl}
-              onChange={(event) => update("fileUrl", event.target.value)}
-              placeholder="https://storage.example.com/product.zip"
-              aria-invalid={Boolean(errors.fileUrl)}
-              className="mt-1.5 h-10 rounded-xl"
-            />
+            <Label htmlFor="productFile">Digital product file</Label>
+
+            {initialFile ? (
+              <p className="mt-1 text-xs text-muted-foreground">
+                Current file: <span className="text-ink">{initialFile.name}</span>
+                {initialFile.sizeBytes
+                  ? ` · ${formatFileSize(initialFile.sizeBytes)}`
+                  : ""}
+              </p>
+            ) : null}
+
+            <label
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "mt-2 cursor-pointer rounded-full"
+              )}
+            >
+              <Upload className="size-3.5" />
+              {file ? "Choose a different file" : initialFile ? "Replace file" : "Upload file"}
+              <input
+                id="productFile"
+                type="file"
+                className="sr-only"
+                onChange={handleFileChange}
+              />
+            </label>
+
+            {file ? (
+              <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+                <span className="max-w-64 truncate">
+                  {file.name} · {formatFileSize(file.size)}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setFile(null)}
+                  aria-label="Remove selected file"
+                  className="text-destructive transition-colors hover:text-destructive/80"
+                >
+                  <X className="size-3.5" />
+                </button>
+              </div>
+            ) : null}
+
             <p className="mt-1 text-[11px] text-muted-foreground">
-              Buyers receive this link only after payment.
+              Stored privately. Buyers get a secure, expiring download link after
+              purchase. Max 50 MB.
             </p>
-            <FieldError message={errors.fileUrl} />
+            <FieldError message={errors.file} />
           </div>
 
           <div>
