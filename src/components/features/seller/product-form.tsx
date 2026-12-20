@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, type FormEvent, type ReactNode } from "react"
+import { useEffect, useState, type FormEvent, type ReactNode } from "react"
 
 import { Loader2, PackagePlus } from "lucide-react"
 
@@ -11,7 +11,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Textarea } from "@/components/ui/textarea"
-import { categories } from "@/lib/data/categories"
+import type { ApiCategory } from "@/lib/api/client"
+import { fetchPublicCategories } from "@/lib/api/public-categories"
 import { PRODUCT_FILE_TYPES, type ProductFileType } from "@/lib/constants/product"
 import { cn } from "@/lib/utils"
 
@@ -103,6 +104,35 @@ export function ProductForm({
   const [images, setImages] = useState<string[]>(initialImages)
   const [errors, setErrors] = useState<FieldErrors>({})
   const [submitting, setSubmitting] = useState(false)
+
+  // Categories come from the backend (active categories with approved products).
+  const [categoryOptions, setCategoryOptions] = useState<ApiCategory[]>([])
+  const [categoriesLoading, setCategoriesLoading] = useState(true)
+  const [categoriesError, setCategoriesError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function loadCategories() {
+      setCategoriesLoading(true)
+      setCategoriesError(null)
+      try {
+        const data = await fetchPublicCategories()
+        if (!cancelled) setCategoryOptions(data)
+      } catch {
+        if (!cancelled) {
+          setCategoriesError("Couldn't load categories. Refresh and try again.")
+        }
+      } finally {
+        if (!cancelled) setCategoriesLoading(false)
+      }
+    }
+
+    void loadCategories()
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   function update<K extends keyof FormValues>(field: K, value: FormValues[K]) {
     setValues((current) => ({ ...current, [field]: value }))
@@ -251,15 +281,27 @@ export function ProductForm({
                 value={values.category}
                 onChange={(event) => update("category", event.target.value)}
                 aria-invalid={Boolean(errors.category)}
+                disabled={categoriesLoading}
                 className="mt-1.5 w-full [&>select]:h-10 [&>select]:rounded-xl"
               >
-                <NativeSelectOption value="">Select a category</NativeSelectOption>
-                {categories.map((category) => (
-                  <NativeSelectOption key={category.slug} value={category.name}>
-                    {category.name}
+                <NativeSelectOption value="">
+                  {categoriesLoading ? "Loading categories…" : "Select a category"}
+                </NativeSelectOption>
+                {/* Keep the current value selectable even if it is no longer active. */}
+                {[
+                  ...new Set([
+                    ...categoryOptions.map((category) => category.name),
+                    ...(values.category ? [values.category] : []),
+                  ]),
+                ].map((name) => (
+                  <NativeSelectOption key={name} value={name}>
+                    {name}
                   </NativeSelectOption>
                 ))}
               </NativeSelect>
+              {categoriesError ? (
+                <p className="mt-1 text-xs text-destructive">{categoriesError}</p>
+              ) : null}
               <FieldError message={errors.category} />
             </div>
 

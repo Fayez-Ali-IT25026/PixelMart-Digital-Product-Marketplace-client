@@ -2,6 +2,7 @@ import Link from "next/link"
 
 import { ArrowRight, ArrowUpRight, Headphones, Truck } from "lucide-react"
 
+import { SearchField } from "@/components/shared/search-field"
 import { StarRating } from "@/components/shared/star-rating"
 import { buttonVariants } from "@/components/ui/button"
 import type { ApiHomeStatistics } from "@/lib/api/home"
@@ -115,6 +116,11 @@ export function Hero({
             PIXELMART brings together the tech and lifestyle pieces worth owning
             — thoughtfully selected, honestly priced, and delivered fast.
           </p>
+
+          {/* Same search component as the navbar - results open on /products. */}
+          <div className="mt-7 max-w-md">
+            <SearchField className="h-12 w-full bg-card text-sm shadow-sm" />
+          </div>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link

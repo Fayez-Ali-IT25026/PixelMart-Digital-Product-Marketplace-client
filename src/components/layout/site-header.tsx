@@ -1,18 +1,18 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useState } from "react"
 
 import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
+import { usePathname } from "next/navigation"
 
-import { Heart, Menu, Search, ShoppingBag, X } from "lucide-react"
+import { Heart, Menu, ShoppingBag } from "lucide-react"
 
 import { SiteLogo } from "@/components/layout/site-logo"
+import { SearchField } from "@/components/shared/search-field"
 import { useStore } from "@/components/shared/store-provider"
 import { useWishlist } from "@/components/shared/wishlist-provider"
 import { AccountMenu, MobileAccountCard } from "@/components/layout/user-menu"
 import { Button, buttonVariants } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import {
   Sheet,
   SheetContent,
@@ -31,72 +31,6 @@ const navLinks = [
   { label: "About", href: "/about" },
   { label: "Become a Seller", href: "/become-seller" },
 ]
-
-function SearchField({
-  className,
-  onSearch,
-}: {
-  className?: string
-  onSearch?: () => void
-}) {
-  const router = useRouter()
-  const [value, setValue] = useState("")
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-
-    const keyword = value.trim()
-    // Empty searches are ignored.
-    if (!keyword) return
-
-    onSearch?.()
-    // The Explore page reads ?search= and applies it as a filter.
-    router.push(`/products?search=${encodeURIComponent(keyword)}`)
-  }
-
-  return (
-    <form
-      role="search"
-      onSubmit={handleSubmit}
-      className={cn(
-        "flex h-10 items-center gap-2.5 rounded-full border border-border bg-card/70 px-4 text-muted-foreground transition-all focus-within:border-ink/25 focus-within:bg-card focus-within:ring-4 focus-within:ring-ink/5",
-        className
-      )}
-    >
-      <button
-        type="submit"
-        aria-label="Search products"
-        className="shrink-0 transition-colors hover:text-ink"
-      >
-        <Search className="size-4" />
-      </button>
-
-      <Input
-        type="search"
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
-        aria-label="Search products"
-        placeholder="Search products"
-        className="h-auto border-0 bg-transparent p-0 text-sm shadow-none focus-visible:ring-0 dark:bg-transparent"
-      />
-
-      {value ? (
-        <button
-          type="button"
-          onClick={() => setValue("")}
-          aria-label="Clear search"
-          className="flex size-5 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-muted hover:text-ink"
-        >
-          <X className="size-3.5" />
-        </button>
-      ) : (
-        <kbd className="hidden rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:block">
-          ⌘K
-        </kbd>
-      )}
-    </form>
-  )
-}
 
 export function SiteHeader() {
   const pathname = usePathname()
