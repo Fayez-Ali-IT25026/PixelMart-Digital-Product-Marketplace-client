@@ -18,6 +18,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
+import { MotionReveal } from "@/components/shared/motion-reveal"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { ApiCategory } from "@/lib/api/client"
@@ -120,7 +121,7 @@ export function CategoriesView() {
           </p>
         </div>
       ) : (
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+        <MotionReveal className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
           {categories.map((category, index) => {
             const Icon = categoryIcons[category.slug] ?? Tag
 
@@ -162,7 +163,7 @@ export function CategoriesView() {
               </Link>
             )
           })}
-        </div>
+        </MotionReveal>
       )}
     </div>
   )
