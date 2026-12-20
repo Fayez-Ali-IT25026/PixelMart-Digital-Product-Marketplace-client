@@ -231,7 +231,9 @@ export type ApiDownloadItem = {
 export type ApiBuyerOverview = {
   statistics: {
     totalPurchases: number
+    purchasedProducts: number
     totalAmountSpent: number
+    wishlistItems: number
     downloadableProducts: number
     totalReviews: number
   }
