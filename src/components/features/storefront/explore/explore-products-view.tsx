@@ -27,21 +27,23 @@ const emptyMeta: PaginationMeta = {
   totalPages: 1,
 }
 
+type ExploreProductsViewProps = {
+  initialFilters?: ExploreFilterState
+  initialPage?: number
+  initialLimit?: number
+}
+
 export function ExploreProductsView({
-  initialCategory = "",
-  initialSearch = "",
-}: {
-  initialCategory?: string
-  initialSearch?: string
-}) {
+  initialFilters,
+  initialPage = 1,
+  initialLimit = DEFAULT_LIMIT,
+}: ExploreProductsViewProps) {
   const [filters, setFilters] = useState<ExploreFilterState>(() => ({
     ...defaultExploreFilters,
-    category: initialCategory,
-    // Lets /products?search=... (and a page refresh) keep the keyword.
-    search: initialSearch,
+    ...initialFilters,
   }))
-  const [page, setPage] = useState(1)
-  const [limit, setLimit] = useState(DEFAULT_LIMIT)
+  const [page, setPage] = useState(initialPage)
+  const [limit, setLimit] = useState(initialLimit)
   const [products, setProducts] = useState<PublicApiProduct[]>([])
   const [meta, setMeta] = useState<PaginationMeta>(emptyMeta)
   const [loading, setLoading] = useState(true)
@@ -90,6 +92,28 @@ export function ExploreProductsView({
       cancelled = true
     }
   }, [debouncedFilters, page, limit, refreshKey])
+
+  // Mirror the filters into the URL so refresh, copy and share reproduce the
+  // same listing. history.replaceState avoids a Next navigation per change.
+  useEffect(() => {
+    const params = new URLSearchParams()
+    if (filters.search.trim()) params.set("search", filters.search.trim())
+    if (filters.category) params.set("category", filters.category)
+    if (filters.minPrice.trim()) params.set("minPrice", filters.minPrice.trim())
+    if (filters.maxPrice.trim()) params.set("maxPrice", filters.maxPrice.trim())
+    if (filters.rating) params.set("rating", filters.rating)
+    if (filters.fileType) params.set("fileType", filters.fileType)
+    if (filters.sort !== defaultExploreFilters.sort) params.set("sort", filters.sort)
+    if (page > 1) params.set("page", String(page))
+    if (limit !== DEFAULT_LIMIT) params.set("limit", String(limit))
+
+    const query = params.toString()
+    window.history.replaceState(
+      null,
+      "",
+      query ? `${window.location.pathname}?${query}` : window.location.pathname
+    )
+  }, [filters, page, limit])
 
   function updateFilters(patch: Partial<ExploreFilterState>) {
     setFilters((current) => ({ ...current, ...patch }))

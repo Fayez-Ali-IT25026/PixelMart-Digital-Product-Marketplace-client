@@ -76,10 +76,7 @@ export function ExploreFilters({ filters, onChange, onReset }: ExploreFiltersPro
           <NativeSelectOption value="newest">Recently added</NativeSelectOption>
           <NativeSelectOption value="price-asc">Price: Low to High</NativeSelectOption>
           <NativeSelectOption value="price-desc">Price: High to Low</NativeSelectOption>
-          {/* No sales/order data exists yet, so popularity cannot be computed. */}
-          <NativeSelectOption value="popular" disabled>
-            Best selling (coming soon)
-          </NativeSelectOption>
+          <NativeSelectOption value="popular">Best selling</NativeSelectOption>
         </NativeSelect>
       </div>
 

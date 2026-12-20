@@ -4,7 +4,11 @@ import {
   type PublicApiProduct,
 } from "@/lib/api/client"
 
-export type PublicProductSort = "newest" | "price-asc" | "price-desc"
+export type PublicProductSort =
+  | "newest"
+  | "price-asc"
+  | "price-desc"
+  | "popular"
 
 export type PublicProductFilters = {
   search?: string
