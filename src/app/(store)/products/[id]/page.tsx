@@ -50,10 +50,12 @@ export default async function ProductDetailsPage({ params }: ProductDetailsPageP
   const discountPercent = discounted
     ? Math.round((1 - product.discountPrice! / product.price) * 100)
     : null
+  // Older products have no short description - fall back to the full text.
   const shortDescription =
-    product.description.length > 180
+    product.shortDescription ??
+    (product.description.length > 180
       ? `${product.description.slice(0, 177)}…`
-      : product.description
+      : product.description)
 
   return (
     <main id="main" className="flex-1">

@@ -17,6 +17,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { ProductStatusBadge } from "@/components/shared/product-status-badge"
+import { StarRating } from "@/components/shared/star-rating"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -52,6 +53,7 @@ const PAGE_LIMIT = 8
 function formValuesFromProduct(product: ApiProduct): FormValues {
   return {
     name: product.name,
+    shortDescription: product.shortDescription ?? "",
     description: product.description,
     category: product.category,
     price: String(product.price),
@@ -312,6 +314,8 @@ export default function MyProductsPage() {
                 <TableHead>Product</TableHead>
                 <TableHead>Category</TableHead>
                 <TableHead>Price</TableHead>
+                <TableHead>Sales</TableHead>
+                <TableHead>Rating</TableHead>
                 <TableHead>Stock</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Created</TableHead>
@@ -357,6 +361,19 @@ export default function MyProductsPage() {
                     </TableCell>
                     <TableCell>{product.category}</TableCell>
                     <TableCell>{formatPrice(displayPrice)}</TableCell>
+                    <TableCell>{product.sales ?? 0}</TableCell>
+                    <TableCell>
+                      {product.ratingCount > 0 ? (
+                        <div className="flex items-center gap-1.5">
+                          <StarRating rating={product.ratingAverage} />
+                          <span className="text-xs text-muted-foreground">
+                            {product.ratingAverage.toFixed(1)}
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">No ratings</span>
+                      )}
+                    </TableCell>
                     <TableCell>{product.stock}</TableCell>
                     <TableCell>
                       <ProductStatusBadge status={product.status} />

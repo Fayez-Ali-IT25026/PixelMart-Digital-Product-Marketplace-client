@@ -22,6 +22,7 @@ export type ApiProductStatus = "pending" | "approved" | "rejected" | "archived"
 export type ApiProduct = {
   _id: string
   name: string
+  shortDescription: string | null
   description: string
   category: string
   price: number
@@ -34,6 +35,10 @@ export type ApiProduct = {
   fileSizeBytes: number | null
   fileUrl: string | null
   tags: string[]
+  ratingAverage: number
+  ratingCount: number
+  /** Units sold - filled by the seller product list. */
+  sales?: number
   status: ApiProductStatus
   rejectionReason: string | null
   reviewedAt: string | null
@@ -46,6 +51,7 @@ export type ApiProduct = {
 export type AdminApiProduct = {
   id: string
   name: string
+  shortDescription: string | null
   description: string
   category: string
   price: number
@@ -112,6 +118,7 @@ export type PaginationMeta = {
 export type PublicApiProduct = {
   id: string
   name: string
+  shortDescription: string | null
   description: string
   category: string
   price: number

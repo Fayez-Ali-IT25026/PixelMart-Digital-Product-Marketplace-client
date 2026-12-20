@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils"
 
 export type FormValues = {
   name: string
+  shortDescription: string
   description: string
   category: string
   price: string
@@ -33,6 +34,7 @@ export type FormValues = {
 
 export type ProductFormPayload = {
   name: string
+  shortDescription?: string
   description: string
   category: string
   price: number
@@ -51,6 +53,7 @@ type FieldErrors = Partial<Record<keyof FormValues | "images", string>>
 
 export const defaultFormValues: FormValues = {
   name: "",
+  shortDescription: "",
   description: "",
   category: "",
   price: "",
@@ -143,6 +146,11 @@ export function ProductForm({
     const next: FieldErrors = {}
 
     if (values.name.trim().length < 3) next.name = "Name must be at least 3 characters."
+    if (values.shortDescription.trim().length < 10) {
+      next.shortDescription = "Add a short summary (at least 10 characters)."
+    } else if (values.shortDescription.length > 300) {
+      next.shortDescription = "Short description must be 300 characters or less."
+    }
     if (values.description.trim().length < 10) {
       next.description = "Tell shoppers a bit more (at least 10 characters)."
     }
@@ -204,6 +212,7 @@ export function ProductForm({
     try {
       const payload: ProductFormPayload = {
         name: values.name.trim(),
+        shortDescription: values.shortDescription.trim(),
         description: values.description.trim(),
         category: values.category,
         price: Number(values.price),
@@ -260,7 +269,21 @@ export function ProductForm({
           </div>
 
           <div>
-            <Label htmlFor="description">Description</Label>
+            <Label htmlFor="shortDescription">Short description</Label>
+            <Input
+              id="shortDescription"
+              value={values.shortDescription}
+              onChange={(event) => update("shortDescription", event.target.value)}
+              placeholder="One line shown on product cards"
+              maxLength={300}
+              aria-invalid={Boolean(errors.shortDescription)}
+              className="mt-1.5 h-10 rounded-xl"
+            />
+            <FieldError message={errors.shortDescription} />
+          </div>
+
+          <div>
+            <Label htmlFor="description">Full description</Label>
             <Textarea
               id="description"
               value={values.description}

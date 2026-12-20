@@ -59,6 +59,12 @@ export function ExploreProductCard({ product }: { product: PublicApiProduct }) {
           {product.name}
         </h2>
 
+        {product.shortDescription ? (
+          <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+            {product.shortDescription}
+          </p>
+        ) : null}
+
         <div className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
           <StarRating rating={product.ratingAverage} />
           {product.ratingCount > 0 ? (
