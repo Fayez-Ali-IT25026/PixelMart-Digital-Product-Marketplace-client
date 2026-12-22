@@ -4,7 +4,7 @@ import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 
 import { auth } from "@/lib/auth/auth"
-import { dashboardPathForRole, type Role } from "@/lib/auth/roles"
+import { ROLES, dashboardPathForRole, type Role } from "@/lib/auth/roles"
 
 /**
  * Reads the Better Auth session for a request (server-side).
@@ -43,7 +43,11 @@ export async function requireDashboardRole(role: Role) {
   const session = await getCurrentSession()
   if (!session) redirect("/signin")
 
-  const actualRole = (session.user.role ?? "buyer") as Role
+  const storedRole = session.user.role
+  // Unknown role values must never bounce between dashboards forever.
+  const actualRole: Role = ROLES.includes(storedRole as Role)
+    ? (storedRole as Role)
+    : "buyer"
   if (actualRole !== role) redirect(dashboardPathForRole(actualRole))
 
   return session

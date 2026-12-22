@@ -49,7 +49,7 @@ function SignInForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const redirect = safeRedirect(searchParams.get("redirect"))
-  const { data: session, isPending, isRefetching } = authClient.useSession()
+  const { isPending } = authClient.useSession()
 
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -59,20 +59,25 @@ function SignInForm() {
   const [googleLoading, setGoogleLoading] = useState(false)
 
   // Already signed in (for example right after returning from Google)?
-  // Send the user to the dashboard that matches their stored role.
+  // Ask the server directly - the cached session may be stale (expired or
+  // blocked), and redirecting on it bounces between /signin and the
+  // dashboard guards forever.
   useEffect(() => {
-    // Wait for the server to confirm the session: a cached session may be
-    // stale (expired or blocked), and redirecting on it bounces between
-    // /signin and the dashboard guards forever.
-    if (
-      !isPending &&
-      !isRefetching &&
-      session?.user &&
-      session.user.status !== "blocked"
-    ) {
-      router.replace(redirect ?? dashboardPathForRole(session.user.role))
+    let cancelled = false
+
+    async function redirectIfSignedIn() {
+      const { data } = await authClient.getSession()
+      const user = data?.user
+      if (cancelled || !user || user.status === "blocked") return
+
+      router.replace(redirect ?? dashboardPathForRole(user.role))
     }
-  }, [isPending, isRefetching, session, router, redirect])
+
+    void redirectIfSignedIn()
+    return () => {
+      cancelled = true
+    }
+  }, [router, redirect])
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
