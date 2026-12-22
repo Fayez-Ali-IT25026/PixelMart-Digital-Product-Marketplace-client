@@ -101,7 +101,9 @@ function SignInForm() {
     }
 
     toast.add({ title: "Welcome back!", type: "success" })
-    router.push(redirect ?? dashboardPathForRole(data?.user?.role))
+    // Full navigation so the new session cookie is definitely sent with the
+    // next request (a client-side push can race the cookie).
+    window.location.assign(redirect ?? dashboardPathForRole(data?.user?.role))
   }
 
   async function handleGoogle() {

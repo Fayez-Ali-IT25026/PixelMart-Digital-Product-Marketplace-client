@@ -3,7 +3,6 @@
 import { useState, type ChangeEvent, type FormEvent } from "react"
 
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 
 import {
   ArrowRight,
@@ -68,7 +67,6 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
 }
 
 export default function SignUpPage() {
-  const router = useRouter()
   const [form, setForm] = useState<Fields>(emptyForm)
   const [errors, setErrors] = useState<FieldErrors>({})
   const [submitting, setSubmitting] = useState(false)
@@ -190,7 +188,10 @@ export default function SignUpPage() {
       description: "Your account is ready.",
       type: "success",
     })
-    router.push("/dashboard/buyer")
+    // Full navigation so the new session cookie is definitely sent with the
+    // next request (a client-side push can race the cookie).
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- guarantees the session cookie is included
+    window.location.assign("/dashboard/buyer")
   }
 
   return (

@@ -23,4 +23,5 @@ export const mongoClient =
 
 globalForMongo.mongoClient = mongoClient
 
-export const db = mongoClient.db("PIXELMART")
+// DB_NAME lets tests/deployments point at an isolated database.
+export const db = mongoClient.db(process.env.DB_NAME || "PIXELMART")
