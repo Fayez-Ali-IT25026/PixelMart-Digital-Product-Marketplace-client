@@ -1,6 +1,6 @@
 "use client"
 
-import { Suspense, useEffect, useState, type FormEvent } from "react"
+import { Suspense, useEffect, useRef, useState, type FormEvent } from "react"
 
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
@@ -49,7 +49,7 @@ function SignInForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const redirect = safeRedirect(searchParams.get("redirect"))
-  const { isPending } = authClient.useSession()
+  const { data: session, isPending, isRefetching } = authClient.useSession()
 
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -59,25 +59,21 @@ function SignInForm() {
   const [googleLoading, setGoogleLoading] = useState(false)
 
   // Already signed in (for example right after returning from Google)?
-  // Ask the server directly - the cached session may be stale (expired or
-  // blocked), and redirecting on it bounces between /signin and the
-  // dashboard guards forever.
+  // This reacts to the session (so it still fires when the session arrives
+  // after mount), waits for the server-confirmed value instead of a cached
+  // one, and navigates at most once per mount so a stale session can't bounce
+  // between /signin and the dashboard guards forever.
+  const hasNavigated = useRef(false)
+
   useEffect(() => {
-    let cancelled = false
+    if (hasNavigated.current || isPending || isRefetching) return
 
-    async function redirectIfSignedIn() {
-      const { data } = await authClient.getSession()
-      const user = data?.user
-      if (cancelled || !user || user.status === "blocked") return
+    const user = session?.user
+    if (!user || user.status === "blocked") return
 
-      router.replace(redirect ?? dashboardPathForRole(user.role))
-    }
-
-    void redirectIfSignedIn()
-    return () => {
-      cancelled = true
-    }
-  }, [router, redirect])
+    hasNavigated.current = true
+    router.replace(redirect ?? dashboardPathForRole(user.role))
+  }, [isPending, isRefetching, session, router, redirect])
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
