@@ -23,6 +23,9 @@ type WishlistContextValue = {
   loading: boolean
   error: string | null
   pendingId: string | null
+  /** Shared session info so each wishlist button doesn't refetch it. */
+  user: { id: string; role?: string | null } | null
+  sessionPending: boolean
   isWishlisted: (productId: string) => boolean
   toggle: (productId: string) => Promise<void>
   remove: (productId: string) => Promise<void>
@@ -151,6 +154,8 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
         loading,
         error,
         pendingId,
+        user: user ?? null,
+        sessionPending: isPending,
         isWishlisted,
         toggle,
         remove,

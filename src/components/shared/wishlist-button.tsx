@@ -6,7 +6,6 @@ import { Heart, Loader2 } from "lucide-react"
 
 import { useWishlist } from "@/components/shared/wishlist-provider"
 import { Button } from "@/components/ui/button"
-import { authClient } from "@/lib/auth/auth-client"
 import { cn } from "@/lib/utils"
 
 type WishlistButtonProps = {
@@ -22,12 +21,12 @@ export function WishlistButton({
   className,
 }: WishlistButtonProps) {
   const router = useRouter()
-  const { data: session, isPending } = authClient.useSession()
   const wishlist = useWishlist()
 
-  const user = session?.user
+  // Session comes from the shared provider - no per-card get-session request.
+  const { user, sessionPending } = wishlist
   // Wishlist is a buyer feature - sellers and admins never see the control.
-  if (!isPending && user && user.role !== "buyer") return null
+  if (!sessionPending && user && user.role !== "buyer") return null
 
   const saved = wishlist.isWishlisted(productId)
   const pending = wishlist.pendingId === productId
