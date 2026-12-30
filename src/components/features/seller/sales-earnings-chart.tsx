@@ -69,7 +69,11 @@ export function SalesEarningsChart({
         </div>
       ) : (
         <div className="mt-6 h-64 w-full sm:h-72">
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveContainer
+            width="100%"
+            height="100%"
+            initialDimension={{ width: 300, height: 256 }}
+          >
             <AreaChart data={data} margin={{ top: 4, right: 4, left: -6, bottom: 0 }}>
               <defs>
                 <linearGradient id="seller-sales-fill" x1="0" y1="0" x2="0" y2="1">

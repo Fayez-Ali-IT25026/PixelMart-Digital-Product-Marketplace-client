@@ -35,7 +35,11 @@ export function UserRegistrationsChart({
         <ChartEmptyState message="Registration trends will appear here once user data is available." />
       ) : (
         <div className="h-64 w-full sm:h-72">
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveContainer
+            width="100%"
+            height="100%"
+            initialDimension={{ width: 300, height: 256 }}
+          >
             <LineChart data={data} margin={{ top: 4, right: 4, left: -12, bottom: 0 }}>
               <CartesianGrid
                 strokeDasharray="3 6"

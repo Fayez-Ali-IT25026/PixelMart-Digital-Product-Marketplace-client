@@ -32,7 +32,11 @@ export function CategoryDistributionChart({
         <ChartEmptyState message="Category distribution will appear here once product data is available." />
       ) : (
         <div className="h-64 w-full sm:h-72">
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveContainer
+            width="100%"
+            height="100%"
+            initialDimension={{ width: 300, height: 256 }}
+          >
             <PieChart>
               <Tooltip
                 formatter={(value, name) => [`${Number(value)} products`, name]}
